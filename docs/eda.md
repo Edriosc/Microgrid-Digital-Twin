@@ -35,3 +35,14 @@ Estos son requerimientos ideales de descarga AC, no resultados de un controlador
 Comparar baterías y umbrales mediante simulación energética causal en entrenamiento/validación; incluir recarga, límites y SOC terminal. Mantener 2019 reservado para evaluación final. Los perfiles son de instalaciones distintas de UCSD, no una reproducción de la topología real.
 
 Fuente: https://doi.org/10.1063/5.0038650
+
+## Notebook y simulación del BESS
+
+```bash
+python -m pip install -r requirements.txt
+python -m jupyterlab
+```
+
+Abrir notebooks/01_eda_ucsd.ipynb y ejecutar todas las celdas. Alternativamente, desde la raíz, ejecutar python src/eda_clean.py y python src/bess_sizing.py. La tabla de sensibilidad se guarda en results/sizing/sizing_summary.csv. Se evalúan 96 combinaciones (48 por partición train/validation); nunca se simula test. SOC inicial 60%, ventana 20–90%, eficiencias 95%. Se conserva SOC entre días y solo se reinicia al atravesar huecos; la energía de reinicio se registra. El conjunto 2018 es continuo. No se impone SOC terminal común; esto limita las comparaciones de energía importada. La recarga desde distribución usa únicamente margen bajo el umbral, no información futura.
+
+En validación 2018, con 50 kW y umbral 70 kW, las capacidades 50/100/200 kWh dan 108/64/12 días sobre el umbral con recarga de red, versus 175/151/135 con recarga exclusivamente FV. El peak anual de esos seis casos es 113.86 kW. Para umbral 80 kW y recarga de red, las capacidades 50/100/200 kWh dejan 38/12/1 días sobre el umbral. Propuesta provisional: 100 kWh y 50 kW como caso central; 50/200 kWh para sensibilidad. No equivale a un dimensionamiento óptimo ni a una validación eléctrica.
