@@ -3789,7 +3789,7 @@ Plecs {
       Type          Step
       Name          "P_step1"
       Show          on
-      Position      [970, 765]
+      Position      [970, 825]
       Direction     right
       Flipped       off
       LabelPosition south
@@ -3818,7 +3818,7 @@ Plecs {
       Type          Step
       Name          "P_step2"
       Show          on
-      Position      [1050, 765]
+      Position      [1050, 825]
       Direction     right
       Flipped       off
       LabelPosition south
@@ -3847,7 +3847,7 @@ Plecs {
       Type          Step
       Name          "P_step3"
       Show          on
-      Position      [1130, 765]
+      Position      [1130, 825]
       Direction     right
       Flipped       off
       LabelPosition south
@@ -3876,7 +3876,7 @@ Plecs {
       Type          Step
       Name          "P_step4"
       Show          on
-      Position      [1210, 765]
+      Position      [1210, 825]
       Direction     right
       Flipped       off
       LabelPosition south
@@ -3905,7 +3905,7 @@ Plecs {
       Type          Step
       Name          "P_step5"
       Show          on
-      Position      [1290, 765]
+      Position      [1290, 825]
       Direction     right
       Flipped       off
       LabelPosition south
@@ -3934,7 +3934,7 @@ Plecs {
       Type          Step
       Name          "P_step6"
       Show          on
-      Position      [1370, 765]
+      Position      [1370, 825]
       Direction     right
       Flipped       off
       LabelPosition south
@@ -3963,7 +3963,7 @@ Plecs {
       Type          Sum
       Name          "P_ref"
       Show          on
-      Position      [1490, 765]
+      Position      [1490, 885]
       Direction     up
       Flipped       off
       LabelPosition south
@@ -3992,7 +3992,7 @@ Plecs {
       Type          Step
       Name          "Q_ref"
       Show          on
-      Position      [1490, 845]
+      Position      [1490, 945]
       Direction     right
       Flipped       off
       LabelPosition south
@@ -4021,7 +4021,7 @@ Plecs {
       Type          Scope
       Name          "P_reference_W"
       Show          on
-      Position      [1600, 765]
+      Position      [1600, 885]
       Direction     up
       Flipped       off
       LabelPosition south
@@ -4079,7 +4079,7 @@ Plecs {
       Type          Scope
       Name          "Q_reference_var"
       Show          on
-      Position      [1600, 845]
+      Position      [1600, 945]
       Direction     up
       Flipped       off
       LabelPosition south
@@ -4985,48 +4985,10 @@ Plecs {
       }
     }
     Component {
-      Type          Saturation
-      Name          "Ifd_limit"
-      Show          on
-      Position      [1550, 310]
-      Direction     right
-      Flipped       off
-      LabelPosition south
-      Parameter {
-        Variable      "UpperLimit"
-        Value         "I_peak"
-        Show          on
-      }
-      Parameter {
-        Variable      "LowerLimit"
-        Value         "-I_peak"
-        Show          off
-      }
-    }
-    Component {
-      Type          Saturation
-      Name          "Ifq_limit"
-      Show          on
-      Position      [1550, 390]
-      Direction     right
-      Flipped       off
-      LabelPosition south
-      Parameter {
-        Variable      "UpperLimit"
-        Value         "I_peak"
-        Show          on
-      }
-      Parameter {
-        Variable      "LowerLimit"
-        Value         "-I_peak"
-        Show          off
-      }
-    }
-    Component {
       Type          Sum
       Name          "Error_d"
       Show          on
-      Position      [1640, 310]
+      Position      [1850, 310]
       Direction     up
       Flipped       off
       LabelPosition south
@@ -5055,7 +5017,7 @@ Plecs {
       Type          Sum
       Name          "Error_q"
       Show          on
-      Position      [1640, 390]
+      Position      [1850, 390]
       Direction     up
       Flipped       off
       LabelPosition south
@@ -5084,7 +5046,7 @@ Plecs {
       Type          Subsystem
       Name          "Current_controller"
       Show          on
-      Position      [1830, 350]
+      Position      [2040, 350]
       Direction     up
       Flipped       off
       LabelPosition none
@@ -6363,7 +6325,7 @@ Plecs {
       SrcComponent  "Components/Control/Transformations/RRF->3ph"
       Name          "Inverse_Park"
       Show          on
-      Position      [1980, 350]
+      Position      [2500, 350]
       Direction     up
       Flipped       off
       LabelPosition south
@@ -6388,7 +6350,7 @@ Plecs {
       Type          Saturation
       Name          "V_phase_limit"
       Show          on
-      Position      [2060, 350]
+      Position      [2580, 350]
       Direction     right
       Flipped       off
       LabelPosition south
@@ -6407,7 +6369,7 @@ Plecs {
       Type          SignalDemux
       Name          "Voltage_demux"
       Show          on
-      Position      [2150, 350]
+      Position      [2660, 350]
       Direction     up
       Flipped       off
       LabelPosition south
@@ -6538,7 +6500,7 @@ Plecs {
       Type          Scope
       Name          "Ifd_reference_A"
       Show          on
-      Position      [1650, 260]
+      Position      [1850, 260]
       Direction     up
       Flipped       off
       LabelPosition south
@@ -6596,7 +6558,7 @@ Plecs {
       Type          Scope
       Name          "Ifq_reference_A"
       Show          on
-      Position      [1650, 440]
+      Position      [1850, 440]
       Direction     up
       Flipped       off
       LabelPosition south
@@ -6654,7 +6616,7 @@ Plecs {
       Type          Scope
       Name          "Voltage_command_abc"
       Show          on
-      Position      [2220, 255]
+      Position      [2740, 255]
       Direction     up
       Flipped       off
       LabelPosition south
@@ -6770,7 +6732,7 @@ Plecs {
       Type          Subsystem
       Name          "P_Grid"
       Show          on
-      Position      [1320, 1000]
+      Position      [1320, 1080]
       Direction     up
       Flipped       off
       LabelPosition none
@@ -8800,7 +8762,7 @@ Plecs {
       Type          Scope
       Name          "P_Grid_W_var"
       Show          on
-      Position      [1450, 1000]
+      Position      [1450, 1080]
       Direction     up
       Flipped       off
       LabelPosition south
@@ -8858,7 +8820,7 @@ Plecs {
       Type          Subsystem
       Name          "Q_Grid"
       Show          on
-      Position      [1650, 1000]
+      Position      [1650, 1080]
       Direction     up
       Flipped       off
       LabelPosition none
@@ -9289,7 +9251,7 @@ Plecs {
       Type          Scope
       Name          "Q_Grid_W_var"
       Show          on
-      Position      [1780, 1000]
+      Position      [1780, 1080]
       Direction     up
       Flipped       off
       LabelPosition south
@@ -9347,7 +9309,7 @@ Plecs {
       Type          Subsystem
       Name          "P_BESS"
       Show          on
-      Position      [1320, 1150]
+      Position      [1320, 1230]
       Direction     up
       Flipped       off
       LabelPosition none
@@ -11377,7 +11339,7 @@ Plecs {
       Type          Scope
       Name          "P_BESS_W_var"
       Show          on
-      Position      [1450, 1150]
+      Position      [1450, 1230]
       Direction     up
       Flipped       off
       LabelPosition south
@@ -11435,7 +11397,7 @@ Plecs {
       Type          Subsystem
       Name          "Q_BESS"
       Show          on
-      Position      [1650, 1150]
+      Position      [1650, 1230]
       Direction     up
       Flipped       off
       LabelPosition none
@@ -11866,7 +11828,547 @@ Plecs {
       Type          Scope
       Name          "Q_BESS_W_var"
       Show          on
-      Position      [1780, 1150]
+      Position      [1780, 1230]
+      Direction     up
+      Flipped       off
+      LabelPosition south
+      Frame         [-15, -15; 15, 15]
+      Location      [640, 276; 990, 507]
+      State         "AAAA/wAAAAD9AAAAAgAAAAEAAAAAAAAAAPwCAAAAA/sAAAAQAFoAbwBvA"
+"G0AQQByAGUAYQAAAAAA/////wAAADAA////+wAAABQAUwBhAHYAZQBkAFYAaQBlAHcAcwAAAAAA//"
+"///wAAAGIA////+wAAAAwAVAByAGEAYwBlAHMAAAAAAP////8AAABiAP///wAAAAMAAAAAAAAAAPw"
+"BAAAAAfsAAAAUAEQAYQB0AGEAVwBpAGQAZwBlAHQAAAAAAP////8AAABEAP///wAAAV4AAADIAAAA"
+"BAAAAAQAAAAIAAAACPwAAAABAAAAAgAAAAEAAAAOAFQAbwBvAGwAQgBhAHIBAAAAAP////8AAAAAA"
+"AAAAA=="
+      SavedViews    "AAAAAgAAAAA="
+      HeaderState   "{\"DefaultSecSize\":0,\"FirstSecSize\":95,\"Labels\":[],"
+"\"VisualIdxs\":[]}"
+      PlotPalettes  "AAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+      Axes          "1"
+      TimeRange     "0.0"
+      ScrollingMode "1"
+      SingleTimeAxis "1"
+      Open          "0"
+      Ts            "-1"
+      SampleLimit   "0"
+      XAxisLabel    "Time / s"
+      ShowLegend    "1"
+      Axis {
+        Name          ""
+        AutoScale     1
+        MinValue      0
+        MaxValue      1
+        Signals       {}
+        SignalTypes   [ ]
+        Untangle      0
+        KeepBaseline  off
+        BaselineValue 0
+      }
+      Fourier {
+        SingleXAxis       on
+        AxisLabel         "Frequency / Hz"
+        Scaling           0
+        PhaseDisplay      0
+        ShowFourierLegend off
+        Axis {
+          Name          ""
+          AutoScale     1
+          MinValue      0
+          MaxValue      1
+          Signals       {}
+          Untangle      0
+          KeepBaseline  off
+          BaselineValue 0
+        }
+      }
+    }
+    Component {
+      Type          Math
+      Name          "I_radial_d2"
+      Show          on
+      Position      [1450, 540]
+      Direction     up
+      Flipped       off
+      LabelPosition south
+      Parameter {
+        Variable      "Operator"
+        Value         "1"
+        Show          off
+      }
+    }
+    Component {
+      Type          Math
+      Name          "I_radial_q2"
+      Show          on
+      Position      [1450, 600]
+      Direction     up
+      Flipped       off
+      LabelPosition south
+      Parameter {
+        Variable      "Operator"
+        Value         "1"
+        Show          off
+      }
+    }
+    Component {
+      Type          Sum
+      Name          "I_radial_sum"
+      Show          on
+      Position      [1530, 570]
+      Direction     up
+      Flipped       off
+      LabelPosition south
+      Parameter {
+        Variable      "IconShape"
+        Value         "1"
+        Show          off
+      }
+      Parameter {
+        Variable      "Inputs"
+        Value         "++"
+        Show          off
+      }
+      Parameter {
+        Variable      "DataType"
+        Value         "11"
+        Show          off
+      }
+      Parameter {
+        Variable      "DataTypeOverflowMode"
+        Value         "1"
+        Show          off
+      }
+    }
+    Component {
+      Type          Math
+      Name          "I_radial_mag"
+      Show          on
+      Position      [1590, 570]
+      Direction     up
+      Flipped       off
+      LabelPosition south
+      Parameter {
+        Variable      "Operator"
+        Value         "2"
+        Show          off
+      }
+    }
+    Component {
+      Type          Saturation
+      Name          "I_radial_den"
+      Show          on
+      Position      [1650, 570]
+      Direction     right
+      Flipped       off
+      LabelPosition south
+      Parameter {
+        Variable      "UpperLimit"
+        Value         "inf"
+        Show          off
+      }
+      Parameter {
+        Variable      "LowerLimit"
+        Value         "I_peak"
+        Show          off
+      }
+    }
+    Component {
+      Type          Constant
+      Name          "I_radial_limit"
+      Show          on
+      Position      [1650, 510]
+      Direction     right
+      Flipped       off
+      LabelPosition south
+      Frame         [-10, -10; 10, 10]
+      Parameter {
+        Variable      "Value"
+        Value         "I_peak"
+        Show          on
+      }
+      Parameter {
+        Variable      "DataType"
+        Value         "10"
+        Show          off
+      }
+    }
+    Component {
+      Type          Product
+      Name          "I_radial_scale"
+      Show          on
+      Position      [1720, 570]
+      Direction     up
+      Flipped       off
+      LabelPosition south
+      Parameter {
+        Variable      "IconShape"
+        Value         "1"
+        Show          off
+      }
+      Parameter {
+        Variable      "Inputs"
+        Value         "*/"
+        Show          off
+      }
+      Parameter {
+        Variable      "DataType"
+        Value         "11"
+        Show          off
+      }
+      Parameter {
+        Variable      "DataTypeOverflowMode"
+        Value         "1"
+        Show          off
+      }
+    }
+    Component {
+      Type          Product
+      Name          "Ifd_limit"
+      Show          on
+      Position      [1800, 540]
+      Direction     up
+      Flipped       off
+      LabelPosition south
+      Parameter {
+        Variable      "IconShape"
+        Value         "1"
+        Show          off
+      }
+      Parameter {
+        Variable      "Inputs"
+        Value         "**"
+        Show          off
+      }
+      Parameter {
+        Variable      "DataType"
+        Value         "11"
+        Show          off
+      }
+      Parameter {
+        Variable      "DataTypeOverflowMode"
+        Value         "1"
+        Show          off
+      }
+    }
+    Component {
+      Type          Product
+      Name          "Ifq_limit"
+      Show          on
+      Position      [1800, 600]
+      Direction     up
+      Flipped       off
+      LabelPosition south
+      Parameter {
+        Variable      "IconShape"
+        Value         "1"
+        Show          off
+      }
+      Parameter {
+        Variable      "Inputs"
+        Value         "**"
+        Show          off
+      }
+      Parameter {
+        Variable      "DataType"
+        Value         "11"
+        Show          off
+      }
+      Parameter {
+        Variable      "DataTypeOverflowMode"
+        Value         "1"
+        Show          off
+      }
+    }
+    Component {
+      Type          SignalDemux
+      Name          "Vdq_split"
+      Show          on
+      Position      [1930, 540]
+      Direction     up
+      Flipped       off
+      LabelPosition south
+      Frame         [-7, -35; 2, 35]
+      Parameter {
+        Variable      "Width"
+        Value         "2"
+        Show          off
+      }
+    }
+    Component {
+      Type          Math
+      Name          "V_radial_d2"
+      Show          on
+      Position      [2000, 540]
+      Direction     up
+      Flipped       off
+      LabelPosition south
+      Parameter {
+        Variable      "Operator"
+        Value         "1"
+        Show          off
+      }
+    }
+    Component {
+      Type          Math
+      Name          "V_radial_q2"
+      Show          on
+      Position      [2000, 600]
+      Direction     up
+      Flipped       off
+      LabelPosition south
+      Parameter {
+        Variable      "Operator"
+        Value         "1"
+        Show          off
+      }
+    }
+    Component {
+      Type          Sum
+      Name          "V_radial_sum"
+      Show          on
+      Position      [2080, 570]
+      Direction     up
+      Flipped       off
+      LabelPosition south
+      Parameter {
+        Variable      "IconShape"
+        Value         "1"
+        Show          off
+      }
+      Parameter {
+        Variable      "Inputs"
+        Value         "++"
+        Show          off
+      }
+      Parameter {
+        Variable      "DataType"
+        Value         "11"
+        Show          off
+      }
+      Parameter {
+        Variable      "DataTypeOverflowMode"
+        Value         "1"
+        Show          off
+      }
+    }
+    Component {
+      Type          Math
+      Name          "V_radial_mag"
+      Show          on
+      Position      [2140, 570]
+      Direction     up
+      Flipped       off
+      LabelPosition south
+      Parameter {
+        Variable      "Operator"
+        Value         "2"
+        Show          off
+      }
+    }
+    Component {
+      Type          Saturation
+      Name          "V_radial_den"
+      Show          on
+      Position      [2200, 570]
+      Direction     right
+      Flipped       off
+      LabelPosition south
+      Parameter {
+        Variable      "UpperLimit"
+        Value         "inf"
+        Show          off
+      }
+      Parameter {
+        Variable      "LowerLimit"
+        Value         "Vdc/2"
+        Show          off
+      }
+    }
+    Component {
+      Type          Constant
+      Name          "V_radial_limit"
+      Show          on
+      Position      [2200, 510]
+      Direction     right
+      Flipped       off
+      LabelPosition south
+      Frame         [-10, -10; 10, 10]
+      Parameter {
+        Variable      "Value"
+        Value         "Vdc/2"
+        Show          on
+      }
+      Parameter {
+        Variable      "DataType"
+        Value         "10"
+        Show          off
+      }
+    }
+    Component {
+      Type          Product
+      Name          "V_radial_scale"
+      Show          on
+      Position      [2270, 570]
+      Direction     up
+      Flipped       off
+      LabelPosition south
+      Parameter {
+        Variable      "IconShape"
+        Value         "1"
+        Show          off
+      }
+      Parameter {
+        Variable      "Inputs"
+        Value         "*/"
+        Show          off
+      }
+      Parameter {
+        Variable      "DataType"
+        Value         "11"
+        Show          off
+      }
+      Parameter {
+        Variable      "DataTypeOverflowMode"
+        Value         "1"
+        Show          off
+      }
+    }
+    Component {
+      Type          Product
+      Name          "Vd_limited"
+      Show          on
+      Position      [2350, 540]
+      Direction     up
+      Flipped       off
+      LabelPosition south
+      Parameter {
+        Variable      "IconShape"
+        Value         "1"
+        Show          off
+      }
+      Parameter {
+        Variable      "Inputs"
+        Value         "**"
+        Show          off
+      }
+      Parameter {
+        Variable      "DataType"
+        Value         "11"
+        Show          off
+      }
+      Parameter {
+        Variable      "DataTypeOverflowMode"
+        Value         "1"
+        Show          off
+      }
+    }
+    Component {
+      Type          Product
+      Name          "Vq_limited"
+      Show          on
+      Position      [2350, 600]
+      Direction     up
+      Flipped       off
+      LabelPosition south
+      Parameter {
+        Variable      "IconShape"
+        Value         "1"
+        Show          off
+      }
+      Parameter {
+        Variable      "Inputs"
+        Value         "**"
+        Show          off
+      }
+      Parameter {
+        Variable      "DataType"
+        Value         "11"
+        Show          off
+      }
+      Parameter {
+        Variable      "DataTypeOverflowMode"
+        Value         "1"
+        Show          off
+      }
+    }
+    Component {
+      Type          SignalMux
+      Name          "Vdq_limited"
+      Show          on
+      Position      [2420, 570]
+      Direction     up
+      Flipped       off
+      LabelPosition south
+      Frame         [-2, -10; 7, 10]
+      Parameter {
+        Variable      "Width"
+        Value         "2"
+        Show          off
+      }
+    }
+    Component {
+      Type          Scope
+      Name          "Current_limit_scale"
+      Show          on
+      Position      [1780, 645]
+      Direction     up
+      Flipped       off
+      LabelPosition south
+      Frame         [-15, -15; 15, 15]
+      Location      [640, 276; 990, 507]
+      State         "AAAA/wAAAAD9AAAAAgAAAAEAAAAAAAAAAPwCAAAAA/sAAAAQAFoAbwBvA"
+"G0AQQByAGUAYQAAAAAA/////wAAADAA////+wAAABQAUwBhAHYAZQBkAFYAaQBlAHcAcwAAAAAA//"
+"///wAAAGIA////+wAAAAwAVAByAGEAYwBlAHMAAAAAAP////8AAABiAP///wAAAAMAAAAAAAAAAPw"
+"BAAAAAfsAAAAUAEQAYQB0AGEAVwBpAGQAZwBlAHQAAAAAAP////8AAABEAP///wAAAV4AAADIAAAA"
+"BAAAAAQAAAAIAAAACPwAAAABAAAAAgAAAAEAAAAOAFQAbwBvAGwAQgBhAHIBAAAAAP////8AAAAAA"
+"AAAAA=="
+      SavedViews    "AAAAAgAAAAA="
+      HeaderState   "{\"DefaultSecSize\":0,\"FirstSecSize\":95,\"Labels\":[],"
+"\"VisualIdxs\":[]}"
+      PlotPalettes  "AAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+      Axes          "1"
+      TimeRange     "0.0"
+      ScrollingMode "1"
+      SingleTimeAxis "1"
+      Open          "0"
+      Ts            "-1"
+      SampleLimit   "0"
+      XAxisLabel    "Time / s"
+      ShowLegend    "1"
+      Axis {
+        Name          ""
+        AutoScale     1
+        MinValue      0
+        MaxValue      1
+        Signals       {}
+        SignalTypes   [ ]
+        Untangle      0
+        KeepBaseline  off
+        BaselineValue 0
+      }
+      Fourier {
+        SingleXAxis       on
+        AxisLabel         "Frequency / Hz"
+        Scaling           0
+        PhaseDisplay      0
+        ShowFourierLegend off
+        Axis {
+          Name          ""
+          AutoScale     1
+          MinValue      0
+          MaxValue      1
+          Signals       {}
+          Untangle      0
+          KeepBaseline  off
+          BaselineValue 0
+        }
+      }
+    }
+    Component {
+      Type          Scope
+      Name          "Voltage_limit_scale"
+      Show          on
+      Position      [2350, 645]
       Direction     up
       Flipped       off
       LabelPosition south
@@ -12474,7 +12976,7 @@ Plecs {
       Type          Signal
       SrcComponent  "P_ref"
       SrcTerminal   1
-      Points        [1540, 765]
+      Points        [1540, 885]
       Branch {
         DstComponent  "P_reference_W"
         DstTerminal   1
@@ -12488,7 +12990,7 @@ Plecs {
       Type          Signal
       SrcComponent  "Q_ref"
       SrcTerminal   1
-      Points        [1540, 845]
+      Points        [1540, 945]
       Branch {
         DstComponent  "Q_reference_var"
         DstTerminal   1
@@ -12556,23 +13058,9 @@ Plecs {
     }
     Connection {
       Type          Signal
-      SrcComponent  "Ifd_ref"
-      SrcTerminal   1
-      DstComponent  "Ifd_limit"
-      DstTerminal   1
-    }
-    Connection {
-      Type          Signal
-      SrcComponent  "Ifq_ref"
-      SrcTerminal   1
-      DstComponent  "Ifq_limit"
-      DstTerminal   1
-    }
-    Connection {
-      Type          Signal
       SrcComponent  "Ifd_limit"
-      SrcTerminal   2
-      Points        [1600, 310]
+      SrcTerminal   1
+      Points        [1850, 540]
       Branch {
         DstComponent  "Error_d"
         DstTerminal   2
@@ -12603,8 +13091,8 @@ Plecs {
     Connection {
       Type          Signal
       SrcComponent  "Ifq_limit"
-      SrcTerminal   2
-      Points        [1600, 390]
+      SrcTerminal   1
+      Points        [1850, 600]
       Branch {
         DstComponent  "Error_q"
         DstTerminal   2
@@ -12648,13 +13136,6 @@ Plecs {
     }
     Connection {
       Type          Signal
-      SrcComponent  "Current_controller"
-      SrcTerminal   1
-      DstComponent  "Inverse_Park"
-      DstTerminal   1
-    }
-    Connection {
-      Type          Signal
       SrcComponent  "Inverse_Park"
       SrcTerminal   2
       DstComponent  "V_phase_limit"
@@ -12664,7 +13145,7 @@ Plecs {
       Type          Signal
       SrcComponent  "V_phase_limit"
       SrcTerminal   2
-      Points        [2110, 350]
+      Points        [2630, 350]
       Branch {
         DstComponent  "Voltage_demux"
         DstTerminal   1
@@ -12775,6 +13256,210 @@ Plecs {
       SrcComponent  "Q_BESS"
       SrcTerminal   1
       DstComponent  "Q_BESS_W_var"
+      DstTerminal   1
+    }
+    Connection {
+      Type          Signal
+      SrcComponent  "Ifd_ref"
+      SrcTerminal   1
+      Points        [1530, 310]
+      Branch {
+        DstComponent  "I_radial_d2"
+        DstTerminal   2
+      }
+      Branch {
+        DstComponent  "Ifd_limit"
+        DstTerminal   2
+      }
+    }
+    Connection {
+      Type          Signal
+      SrcComponent  "Ifq_ref"
+      SrcTerminal   1
+      Points        [1530, 390]
+      Branch {
+        DstComponent  "I_radial_q2"
+        DstTerminal   2
+      }
+      Branch {
+        DstComponent  "Ifq_limit"
+        DstTerminal   2
+      }
+    }
+    Connection {
+      Type          Signal
+      SrcComponent  "I_radial_d2"
+      SrcTerminal   1
+      DstComponent  "I_radial_sum"
+      DstTerminal   2
+    }
+    Connection {
+      Type          Signal
+      SrcComponent  "I_radial_q2"
+      SrcTerminal   1
+      DstComponent  "I_radial_sum"
+      DstTerminal   3
+    }
+    Connection {
+      Type          Signal
+      SrcComponent  "I_radial_sum"
+      SrcTerminal   1
+      DstComponent  "I_radial_mag"
+      DstTerminal   2
+    }
+    Connection {
+      Type          Signal
+      SrcComponent  "I_radial_mag"
+      SrcTerminal   1
+      DstComponent  "I_radial_den"
+      DstTerminal   1
+    }
+    Connection {
+      Type          Signal
+      SrcComponent  "I_radial_limit"
+      SrcTerminal   1
+      DstComponent  "I_radial_scale"
+      DstTerminal   2
+    }
+    Connection {
+      Type          Signal
+      SrcComponent  "I_radial_den"
+      SrcTerminal   2
+      DstComponent  "I_radial_scale"
+      DstTerminal   3
+    }
+    Connection {
+      Type          Signal
+      SrcComponent  "I_radial_scale"
+      SrcTerminal   1
+      Points        [1770, 570]
+      Branch {
+        DstComponent  "Ifd_limit"
+        DstTerminal   3
+      }
+      Branch {
+        DstComponent  "Ifq_limit"
+        DstTerminal   3
+      }
+      Branch {
+        DstComponent  "Current_limit_scale"
+        DstTerminal   1
+      }
+    }
+    Connection {
+      Type          Signal
+      SrcComponent  "Current_controller"
+      SrcTerminal   1
+      DstComponent  "Vdq_split"
+      DstTerminal   1
+    }
+    Connection {
+      Type          Signal
+      SrcComponent  "Vdq_split"
+      SrcTerminal   2
+      Points        [1980, 540]
+      Branch {
+        DstComponent  "V_radial_d2"
+        DstTerminal   2
+      }
+      Branch {
+        DstComponent  "Vd_limited"
+        DstTerminal   2
+      }
+    }
+    Connection {
+      Type          Signal
+      SrcComponent  "Vdq_split"
+      SrcTerminal   3
+      Points        [1980, 540]
+      Branch {
+        DstComponent  "V_radial_q2"
+        DstTerminal   2
+      }
+      Branch {
+        DstComponent  "Vq_limited"
+        DstTerminal   2
+      }
+    }
+    Connection {
+      Type          Signal
+      SrcComponent  "V_radial_d2"
+      SrcTerminal   1
+      DstComponent  "V_radial_sum"
+      DstTerminal   2
+    }
+    Connection {
+      Type          Signal
+      SrcComponent  "V_radial_q2"
+      SrcTerminal   1
+      DstComponent  "V_radial_sum"
+      DstTerminal   3
+    }
+    Connection {
+      Type          Signal
+      SrcComponent  "V_radial_sum"
+      SrcTerminal   1
+      DstComponent  "V_radial_mag"
+      DstTerminal   2
+    }
+    Connection {
+      Type          Signal
+      SrcComponent  "V_radial_mag"
+      SrcTerminal   1
+      DstComponent  "V_radial_den"
+      DstTerminal   1
+    }
+    Connection {
+      Type          Signal
+      SrcComponent  "V_radial_limit"
+      SrcTerminal   1
+      DstComponent  "V_radial_scale"
+      DstTerminal   2
+    }
+    Connection {
+      Type          Signal
+      SrcComponent  "V_radial_den"
+      SrcTerminal   2
+      DstComponent  "V_radial_scale"
+      DstTerminal   3
+    }
+    Connection {
+      Type          Signal
+      SrcComponent  "V_radial_scale"
+      SrcTerminal   1
+      Points        [2320, 570]
+      Branch {
+        DstComponent  "Vd_limited"
+        DstTerminal   3
+      }
+      Branch {
+        DstComponent  "Vq_limited"
+        DstTerminal   3
+      }
+      Branch {
+        DstComponent  "Voltage_limit_scale"
+        DstTerminal   1
+      }
+    }
+    Connection {
+      Type          Signal
+      SrcComponent  "Vd_limited"
+      SrcTerminal   1
+      DstComponent  "Vdq_limited"
+      DstTerminal   2
+    }
+    Connection {
+      Type          Signal
+      SrcComponent  "Vq_limited"
+      SrcTerminal   1
+      DstComponent  "Vdq_limited"
+      DstTerminal   3
+    }
+    Connection {
+      Type          Signal
+      SrcComponent  "Vdq_limited"
+      SrcTerminal   1
+      DstComponent  "Inverse_Park"
       DstTerminal   1
     }
   }
