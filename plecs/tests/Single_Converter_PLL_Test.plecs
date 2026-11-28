@@ -880,319 +880,6 @@ Plecs {
         Show          off
       }
     }
-    Connection {
-      Type          Wire
-      SrcComponent  "Grid"
-      SrcTerminal   4
-      Points        [40, 260]
-      DstComponent  "Grid_neutral"
-      DstTerminal   1
-    }
-    Connection {
-      Type          Wire
-      SrcComponent  "PCC_meter"
-      SrcTerminal   9
-      DstComponent  "PCC_ref"
-      DstTerminal   1
-    }
-
-
-    Connection {
-      Type          Wire
-      SrcComponent  "Grid"
-      SrcTerminal   1
-      DstComponent  "Rg_a"
-      DstTerminal   2
-    }
-    Connection {
-      Type          Wire
-      SrcComponent  "Rg_a"
-      SrcTerminal   1
-      DstComponent  "Lg_a"
-      DstTerminal   1
-    }
-    Connection {
-      Type          Wire
-      SrcComponent  "Lg_a"
-      SrcTerminal   2
-      DstComponent  "PCC_meter"
-      DstTerminal   1
-    }
-    Connection {
-      Type          Wire
-      SrcComponent  "Load_a"
-      SrcTerminal   1
-      Points        [850, 250]
-      DstComponent  "Load_ground_a"
-      DstTerminal   1
-    }
-    Connection {
-      Type          Wire
-      SrcComponent  "PCC_meter"
-      SrcTerminal   4
-      Points        [650, 250]
-      Branch {
-        DstComponent  "Load_a"
-        DstTerminal   2
-      }
-      Branch {
-        Points        [650, 490]
-        DstComponent  "Branch_meter"
-        DstTerminal   4
-      }
-    }
-    Connection {
-      Type          Wire
-      SrcComponent  "Grid"
-      SrcTerminal   2
-      DstComponent  "Rg_b"
-      DstTerminal   2
-    }
-    Connection {
-      Type          Wire
-      SrcComponent  "Rg_b"
-      SrcTerminal   1
-      DstComponent  "Lg_b"
-      DstTerminal   1
-    }
-    Connection {
-      Type          Wire
-      SrcComponent  "Lg_b"
-      SrcTerminal   2
-      DstComponent  "PCC_meter"
-      DstTerminal   2
-    }
-    Connection {
-      Type          Wire
-      SrcComponent  "Load_b"
-      SrcTerminal   1
-      Points        [870, 260]
-      DstComponent  "Load_ground_b"
-      DstTerminal   1
-    }
-    Connection {
-      Type          Wire
-      SrcComponent  "PCC_meter"
-      SrcTerminal   5
-      Points        [675, 260]
-      Branch {
-        DstComponent  "Load_b"
-        DstTerminal   2
-      }
-      Branch {
-        Points        [675, 500]
-        DstComponent  "Branch_meter"
-        DstTerminal   5
-      }
-    }
-    Connection {
-      Type          Wire
-      SrcComponent  "Grid"
-      SrcTerminal   3
-      DstComponent  "Rg_c"
-      DstTerminal   2
-    }
-    Connection {
-      Type          Wire
-      SrcComponent  "Rg_c"
-      SrcTerminal   1
-      DstComponent  "Lg_c"
-      DstTerminal   1
-    }
-    Connection {
-      Type          Wire
-      SrcComponent  "Lg_c"
-      SrcTerminal   2
-      DstComponent  "PCC_meter"
-      DstTerminal   3
-    }
-    Connection {
-      Type          Wire
-      SrcComponent  "Load_c"
-      SrcTerminal   1
-      Points        [890, 270]
-      DstComponent  "Load_ground_c"
-      DstTerminal   1
-    }
-    Connection {
-      Type          Wire
-      SrcComponent  "PCC_meter"
-      SrcTerminal   6
-      Points        [700, 270]
-      Branch {
-        DstComponent  "Load_c"
-        DstTerminal   2
-      }
-      Branch {
-        Points        [700, 510]
-        DstComponent  "Branch_meter"
-        DstTerminal   6
-      }
-    }
-    Connection {
-      Type          Wire
-      SrcComponent  "Inverter_AC_equivalent"
-      SrcTerminal   4
-      Points        [40, 500]
-      DstComponent  "Inv_neutral"
-      DstTerminal   1
-    }
-    Connection {
-      Type          Wire
-      SrcComponent  "Branch_meter"
-      SrcTerminal   9
-      DstComponent  "Branch_ref"
-      DstTerminal   1
-    }
-
-
-    Connection {
-      Type          Wire
-      SrcComponent  "Inverter_AC_equivalent"
-      SrcTerminal   1
-      DstComponent  "Rf_a"
-      DstTerminal   2
-    }
-    Connection {
-      Type          Wire
-      SrcComponent  "Rf_a"
-      SrcTerminal   1
-      DstComponent  "Lf_a"
-      DstTerminal   1
-    }
-    Connection {
-      Type          Wire
-      SrcComponent  "Lf_a"
-      SrcTerminal   2
-      Points        [305, 490]
-      Branch {
-        DstComponent  "Rline_a"
-        DstTerminal   2
-      }
-      Branch {
-        DstComponent  "Cf_a"
-        DstTerminal   1
-      }
-    }
-    Connection {
-      Type          Wire
-      SrcComponent  "Cf_a"
-      SrcTerminal   2
-      DstComponent  "Cf_ground_a"
-      DstTerminal   1
-    }
-    Connection {
-      Type          Wire
-      SrcComponent  "Rline_a"
-      SrcTerminal   1
-      DstComponent  "Lline_a"
-      DstTerminal   1
-    }
-    Connection {
-      Type          Wire
-      SrcComponent  "Lline_a"
-      SrcTerminal   2
-      DstComponent  "Branch_meter"
-      DstTerminal   1
-    }
-    Connection {
-      Type          Wire
-      SrcComponent  "Inverter_AC_equivalent"
-      SrcTerminal   2
-      DstComponent  "Rf_b"
-      DstTerminal   2
-    }
-    Connection {
-      Type          Wire
-      SrcComponent  "Rf_b"
-      SrcTerminal   1
-      DstComponent  "Lf_b"
-      DstTerminal   1
-    }
-    Connection {
-      Type          Wire
-      SrcComponent  "Lf_b"
-      SrcTerminal   2
-      Points        [335, 500]
-      Branch {
-        DstComponent  "Rline_b"
-        DstTerminal   2
-      }
-      Branch {
-        DstComponent  "Cf_b"
-        DstTerminal   1
-      }
-    }
-    Connection {
-      Type          Wire
-      SrcComponent  "Cf_b"
-      SrcTerminal   2
-      DstComponent  "Cf_ground_b"
-      DstTerminal   1
-    }
-    Connection {
-      Type          Wire
-      SrcComponent  "Rline_b"
-      SrcTerminal   1
-      DstComponent  "Lline_b"
-      DstTerminal   1
-    }
-    Connection {
-      Type          Wire
-      SrcComponent  "Lline_b"
-      SrcTerminal   2
-      DstComponent  "Branch_meter"
-      DstTerminal   2
-    }
-    Connection {
-      Type          Wire
-      SrcComponent  "Inverter_AC_equivalent"
-      SrcTerminal   3
-      DstComponent  "Rf_c"
-      DstTerminal   2
-    }
-    Connection {
-      Type          Wire
-      SrcComponent  "Rf_c"
-      SrcTerminal   1
-      DstComponent  "Lf_c"
-      DstTerminal   1
-    }
-    Connection {
-      Type          Wire
-      SrcComponent  "Lf_c"
-      SrcTerminal   2
-      Points        [365, 510]
-      Branch {
-        DstComponent  "Rline_c"
-        DstTerminal   2
-      }
-      Branch {
-        DstComponent  "Cf_c"
-        DstTerminal   1
-      }
-    }
-    Connection {
-      Type          Wire
-      SrcComponent  "Cf_c"
-      SrcTerminal   2
-      DstComponent  "Cf_ground_c"
-      DstTerminal   1
-    }
-    Connection {
-      Type          Wire
-      SrcComponent  "Rline_c"
-      SrcTerminal   1
-      DstComponent  "Lline_c"
-      DstTerminal   1
-    }
-    Connection {
-      Type          Wire
-      SrcComponent  "Lline_c"
-      SrcTerminal   2
-      DstComponent  "Branch_meter"
-      DstTerminal   3
-    }
     Component {
       Type          Subsystem
       Name          "Park_PCC"
@@ -10927,6 +10614,315 @@ Plecs {
           BaselineValue 0
         }
       }
+    }
+    Connection {
+      Type          Wire
+      SrcComponent  "Grid"
+      SrcTerminal   4
+      Points        [40, 260]
+      DstComponent  "Grid_neutral"
+      DstTerminal   1
+    }
+    Connection {
+      Type          Wire
+      SrcComponent  "PCC_meter"
+      SrcTerminal   9
+      DstComponent  "PCC_ref"
+      DstTerminal   1
+    }
+    Connection {
+      Type          Wire
+      SrcComponent  "Grid"
+      SrcTerminal   1
+      DstComponent  "Rg_a"
+      DstTerminal   2
+    }
+    Connection {
+      Type          Wire
+      SrcComponent  "Rg_a"
+      SrcTerminal   1
+      DstComponent  "Lg_a"
+      DstTerminal   1
+    }
+    Connection {
+      Type          Wire
+      SrcComponent  "Lg_a"
+      SrcTerminal   2
+      DstComponent  "PCC_meter"
+      DstTerminal   1
+    }
+    Connection {
+      Type          Wire
+      SrcComponent  "Load_a"
+      SrcTerminal   1
+      Points        [850, 250]
+      DstComponent  "Load_ground_a"
+      DstTerminal   1
+    }
+    Connection {
+      Type          Wire
+      SrcComponent  "PCC_meter"
+      SrcTerminal   4
+      Points        [650, 250]
+      Branch {
+        DstComponent  "Load_a"
+        DstTerminal   2
+      }
+      Branch {
+        Points        [650, 490]
+        DstComponent  "Branch_meter"
+        DstTerminal   4
+      }
+    }
+    Connection {
+      Type          Wire
+      SrcComponent  "Grid"
+      SrcTerminal   2
+      DstComponent  "Rg_b"
+      DstTerminal   2
+    }
+    Connection {
+      Type          Wire
+      SrcComponent  "Rg_b"
+      SrcTerminal   1
+      DstComponent  "Lg_b"
+      DstTerminal   1
+    }
+    Connection {
+      Type          Wire
+      SrcComponent  "Lg_b"
+      SrcTerminal   2
+      DstComponent  "PCC_meter"
+      DstTerminal   2
+    }
+    Connection {
+      Type          Wire
+      SrcComponent  "Load_b"
+      SrcTerminal   1
+      Points        [870, 260]
+      DstComponent  "Load_ground_b"
+      DstTerminal   1
+    }
+    Connection {
+      Type          Wire
+      SrcComponent  "PCC_meter"
+      SrcTerminal   5
+      Points        [675, 260]
+      Branch {
+        DstComponent  "Load_b"
+        DstTerminal   2
+      }
+      Branch {
+        Points        [675, 500]
+        DstComponent  "Branch_meter"
+        DstTerminal   5
+      }
+    }
+    Connection {
+      Type          Wire
+      SrcComponent  "Grid"
+      SrcTerminal   3
+      DstComponent  "Rg_c"
+      DstTerminal   2
+    }
+    Connection {
+      Type          Wire
+      SrcComponent  "Rg_c"
+      SrcTerminal   1
+      DstComponent  "Lg_c"
+      DstTerminal   1
+    }
+    Connection {
+      Type          Wire
+      SrcComponent  "Lg_c"
+      SrcTerminal   2
+      DstComponent  "PCC_meter"
+      DstTerminal   3
+    }
+    Connection {
+      Type          Wire
+      SrcComponent  "Load_c"
+      SrcTerminal   1
+      Points        [890, 270]
+      DstComponent  "Load_ground_c"
+      DstTerminal   1
+    }
+    Connection {
+      Type          Wire
+      SrcComponent  "PCC_meter"
+      SrcTerminal   6
+      Points        [700, 270]
+      Branch {
+        DstComponent  "Load_c"
+        DstTerminal   2
+      }
+      Branch {
+        Points        [700, 510]
+        DstComponent  "Branch_meter"
+        DstTerminal   6
+      }
+    }
+    Connection {
+      Type          Wire
+      SrcComponent  "Inverter_AC_equivalent"
+      SrcTerminal   4
+      Points        [40, 500]
+      DstComponent  "Inv_neutral"
+      DstTerminal   1
+    }
+    Connection {
+      Type          Wire
+      SrcComponent  "Branch_meter"
+      SrcTerminal   9
+      DstComponent  "Branch_ref"
+      DstTerminal   1
+    }
+    Connection {
+      Type          Wire
+      SrcComponent  "Inverter_AC_equivalent"
+      SrcTerminal   1
+      DstComponent  "Rf_a"
+      DstTerminal   2
+    }
+    Connection {
+      Type          Wire
+      SrcComponent  "Rf_a"
+      SrcTerminal   1
+      DstComponent  "Lf_a"
+      DstTerminal   1
+    }
+    Connection {
+      Type          Wire
+      SrcComponent  "Lf_a"
+      SrcTerminal   2
+      Points        [305, 490]
+      Branch {
+        DstComponent  "Rline_a"
+        DstTerminal   2
+      }
+      Branch {
+        DstComponent  "Cf_a"
+        DstTerminal   1
+      }
+    }
+    Connection {
+      Type          Wire
+      SrcComponent  "Cf_a"
+      SrcTerminal   2
+      DstComponent  "Cf_ground_a"
+      DstTerminal   1
+    }
+    Connection {
+      Type          Wire
+      SrcComponent  "Rline_a"
+      SrcTerminal   1
+      DstComponent  "Lline_a"
+      DstTerminal   1
+    }
+    Connection {
+      Type          Wire
+      SrcComponent  "Lline_a"
+      SrcTerminal   2
+      DstComponent  "Branch_meter"
+      DstTerminal   1
+    }
+    Connection {
+      Type          Wire
+      SrcComponent  "Inverter_AC_equivalent"
+      SrcTerminal   2
+      DstComponent  "Rf_b"
+      DstTerminal   2
+    }
+    Connection {
+      Type          Wire
+      SrcComponent  "Rf_b"
+      SrcTerminal   1
+      DstComponent  "Lf_b"
+      DstTerminal   1
+    }
+    Connection {
+      Type          Wire
+      SrcComponent  "Lf_b"
+      SrcTerminal   2
+      Points        [335, 500]
+      Branch {
+        DstComponent  "Rline_b"
+        DstTerminal   2
+      }
+      Branch {
+        DstComponent  "Cf_b"
+        DstTerminal   1
+      }
+    }
+    Connection {
+      Type          Wire
+      SrcComponent  "Cf_b"
+      SrcTerminal   2
+      DstComponent  "Cf_ground_b"
+      DstTerminal   1
+    }
+    Connection {
+      Type          Wire
+      SrcComponent  "Rline_b"
+      SrcTerminal   1
+      DstComponent  "Lline_b"
+      DstTerminal   1
+    }
+    Connection {
+      Type          Wire
+      SrcComponent  "Lline_b"
+      SrcTerminal   2
+      DstComponent  "Branch_meter"
+      DstTerminal   2
+    }
+    Connection {
+      Type          Wire
+      SrcComponent  "Inverter_AC_equivalent"
+      SrcTerminal   3
+      DstComponent  "Rf_c"
+      DstTerminal   2
+    }
+    Connection {
+      Type          Wire
+      SrcComponent  "Rf_c"
+      SrcTerminal   1
+      DstComponent  "Lf_c"
+      DstTerminal   1
+    }
+    Connection {
+      Type          Wire
+      SrcComponent  "Lf_c"
+      SrcTerminal   2
+      Points        [365, 510]
+      Branch {
+        DstComponent  "Rline_c"
+        DstTerminal   2
+      }
+      Branch {
+        DstComponent  "Cf_c"
+        DstTerminal   1
+      }
+    }
+    Connection {
+      Type          Wire
+      SrcComponent  "Cf_c"
+      SrcTerminal   2
+      DstComponent  "Cf_ground_c"
+      DstTerminal   1
+    }
+    Connection {
+      Type          Wire
+      SrcComponent  "Rline_c"
+      SrcTerminal   1
+      DstComponent  "Lline_c"
+      DstTerminal   1
+    }
+    Connection {
+      Type          Wire
+      SrcComponent  "Lline_c"
+      SrcTerminal   2
+      DstComponent  "Branch_meter"
+      DstTerminal   3
     }
     Connection {
       Type          Signal
