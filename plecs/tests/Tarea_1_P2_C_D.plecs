@@ -54,8 +54,7 @@ Plecs {
 " = 10e3/T_ramp;\n\n% Modelo electrico de bateria\nVoc = 800;\nE_B_kWh = 100;"
 "\n\nQ_Ah = E_B_kWh*1000/Voc;\n\n% Resistencia interna\nR0 = 0.128;\n\n% Enlac"
 "e DC\nCdc = 16.0256e-3;\n\n% Estado de carga\nSOC_0 = 0.60;\nSOC_min = 0.20;"
-"\nSOC_max = 0.90;\n\nVdc_floor = 100;\n\n% Compresion temporal\nalpha = 1;\n"
-"\nK_SOC = -alpha/(3600*Q_Ah);\n\n"
+"\nSOC_max = 0.90;\n\nVdc_floor = 100;\n\n\n"
   InitialState  "1"
   SystemState   ""
   JacobianComputation "2"
@@ -21266,11 +21265,17 @@ Plecs {
       Flipped       off
       LabelPosition south
       Frame         [-15, -15; 15, 15]
-      Location      [0, 0; 0, 0]
-      State         ""
-      SavedViews    ""
-      HeaderState   ""
-      PlotPalettes  ""
+      Location      [-1279, 276; -929, 507]
+      State         "AAAA/wAAAAD9AAAAAgAAAAEAAAAAAAAAAPwCAAAAA/sAAAAQAFoAbwBvA"
+"G0AQQByAGUAYQAAAAAA/////wAAADAA////+wAAABQAUwBhAHYAZQBkAFYAaQBlAHcAcwAAAAAA//"
+"///wAAAGIA////+wAAAAwAVAByAGEAYwBlAHMAAAAAAP////8AAABiAP///wAAAAMAAAAAAAAAAPw"
+"BAAAAAfsAAAAUAEQAYQB0AGEAVwBpAGQAZwBlAHQAAAAAAP////8AAABEAP///wAAAV4AAADIAAAA"
+"BAAAAAQAAAAIAAAACPwAAAABAAAAAgAAAAEAAAAOAFQAbwBvAGwAQgBhAHIBAAAAAP////8AAAAAA"
+"AAAAA=="
+      SavedViews    "AAAAAgAAAAA="
+      HeaderState   "{\"DefaultSecSize\":0,\"FirstSecSize\":157,\"Labels\":[],"
+"\"VisualIdxs\":[]}"
+      PlotPalettes  "AAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
       Axes          "1"
       TimeRange     "0.0"
       ScrollingMode "1"
@@ -22771,4 +22776,4 @@ Plecs {
     } 
   }
 }
-DemoSignature "8Eb1b7wATWaqiWCJavf6xvSrbviT88KBhnfNWzFts0M="
+DemoSignature "lYHW19sssM+/zoEa2Ibm4mOGyv6XQ4UIC/8GH2M6F7g="
