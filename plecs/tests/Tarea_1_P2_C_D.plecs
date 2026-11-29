@@ -84,8 +84,8 @@ Plecs {
   IncompatibleInitialConditionMsg "2"
   Schematic {
     Location      [-1920, 23; 0, 989]
-    ZoomFactor    0.583095
-    SliderPosition [0, 137]
+    ZoomFactor    1.49863
+    SliderPosition [206, 1179]
     ShowBrowser   off
     BrowserWidth  100
     Component {
@@ -5276,146 +5276,6 @@ Plecs {
       Parameter {
         Variable      "Tag"
         Value         "i_ld1"
-        Show          off
-      }
-      Parameter {
-        Variable      "Visibility"
-        Value         "2"
-        Show          off
-      }
-      Parameter {
-        Variable      "NoMatchingCounterpartAction"
-        Value         "1"
-        Show          off
-      }
-      Parameter {
-        Variable      "CustomMessage"
-        Value         ""
-        Show          off
-        Evaluate      on
-      }
-      Parameter {
-        Variable      "HighlightLevel"
-        Value         "0"
-        Show          off
-      }
-    }
-    Component {
-      Type          From
-      Name          "From28"
-      Show          off
-      Position      [640, 975]
-      Direction     up
-      Flipped       off
-      LabelPosition east
-      Parameter {
-        Variable      "Tag"
-        Value         "i_id1"
-        Show          off
-      }
-      Parameter {
-        Variable      "Visibility"
-        Value         "2"
-        Show          off
-      }
-      Parameter {
-        Variable      "NoMatchingCounterpartAction"
-        Value         "1"
-        Show          off
-      }
-      Parameter {
-        Variable      "CustomMessage"
-        Value         ""
-        Show          off
-        Evaluate      on
-      }
-      Parameter {
-        Variable      "HighlightLevel"
-        Value         "0"
-        Show          off
-      }
-    }
-    Component {
-      Type          From
-      Name          "From29"
-      Show          off
-      Position      [670, 975]
-      Direction     up
-      Flipped       off
-      LabelPosition east
-      Parameter {
-        Variable      "Tag"
-        Value         "V_iq1"
-        Show          off
-      }
-      Parameter {
-        Variable      "Visibility"
-        Value         "2"
-        Show          off
-      }
-      Parameter {
-        Variable      "NoMatchingCounterpartAction"
-        Value         "1"
-        Show          off
-      }
-      Parameter {
-        Variable      "CustomMessage"
-        Value         ""
-        Show          off
-        Evaluate      on
-      }
-      Parameter {
-        Variable      "HighlightLevel"
-        Value         "0"
-        Show          off
-      }
-    }
-    Component {
-      Type          From
-      Name          "From30"
-      Show          off
-      Position      [700, 975]
-      Direction     up
-      Flipped       off
-      LabelPosition east
-      Parameter {
-        Variable      "Tag"
-        Value         "i_iq1"
-        Show          off
-      }
-      Parameter {
-        Variable      "Visibility"
-        Value         "2"
-        Show          off
-      }
-      Parameter {
-        Variable      "NoMatchingCounterpartAction"
-        Value         "1"
-        Show          off
-      }
-      Parameter {
-        Variable      "CustomMessage"
-        Value         ""
-        Show          off
-        Evaluate      on
-      }
-      Parameter {
-        Variable      "HighlightLevel"
-        Value         "0"
-        Show          off
-      }
-    }
-    Component {
-      Type          From
-      Name          "From31"
-      Show          off
-      Position      [730, 975]
-      Direction     up
-      Flipped       off
-      LabelPosition east
-      Parameter {
-        Variable      "Tag"
-        Value         "V_id1"
         Show          off
       }
       Parameter {
@@ -24723,76 +24583,6 @@ Plecs {
       }
     }
     Component {
-      Type          From
-      Name          "From66"
-      Show          off
-      Position      [760, 690]
-      Direction     down
-      Flipped       off
-      LabelPosition west
-      Parameter {
-        Variable      "Tag"
-        Value         "i_id1"
-        Show          off
-      }
-      Parameter {
-        Variable      "Visibility"
-        Value         "2"
-        Show          off
-      }
-      Parameter {
-        Variable      "NoMatchingCounterpartAction"
-        Value         "1"
-        Show          off
-      }
-      Parameter {
-        Variable      "CustomMessage"
-        Value         ""
-        Show          off
-        Evaluate      on
-      }
-      Parameter {
-        Variable      "HighlightLevel"
-        Value         "0"
-        Show          off
-      }
-    }
-    Component {
-      Type          From
-      Name          "From79"
-      Show          off
-      Position      [760, 870]
-      Direction     up
-      Flipped       off
-      LabelPosition east
-      Parameter {
-        Variable      "Tag"
-        Value         "i_iq1"
-        Show          off
-      }
-      Parameter {
-        Variable      "Visibility"
-        Value         "2"
-        Show          off
-      }
-      Parameter {
-        Variable      "NoMatchingCounterpartAction"
-        Value         "1"
-        Show          off
-      }
-      Parameter {
-        Variable      "CustomMessage"
-        Value         ""
-        Show          off
-        Evaluate      on
-      }
-      Parameter {
-        Variable      "HighlightLevel"
-        Value         "0"
-        Show          off
-      }
-    }
-    Component {
       Type          Subsystem
       Name          "Current reference1"
       Show          on
@@ -25570,30 +25360,6 @@ Plecs {
       SrcTerminal   1
       DstComponent  "CLC1"
       DstTerminal   7
-    }
-    Connection {
-      Type          Signal
-      SrcComponent  "From28"
-      SrcTerminal   1
-      Points        [640, 945]
-    }
-    Connection {
-      Type          Signal
-      SrcComponent  "From30"
-      SrcTerminal   1
-      Points        [700, 945]
-    }
-    Connection {
-      Type          Signal
-      SrcComponent  "From31"
-      SrcTerminal   1
-      Points        [730, 945]
-    }
-    Connection {
-      Type          Signal
-      SrcComponent  "From29"
-      SrcTerminal   1
-      Points        [670, 945]
     }
     Connection {
       Type          Wire
@@ -27330,4 +27096,4 @@ Plecs {
     } 
   }
 }
-DemoSignature "Qgo05lW2JRUhK7WWVqynZ4LMVMzI/0kxrodU+s57kXA="
+DemoSignature "Y1ipAwwblan2QiUP4xud4S1bGEuFNXcWRLLxnoIRB1E="
