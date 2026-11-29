@@ -65,9 +65,7 @@ Plecs {
 "========================\n\nalpha = 60;\nTs_energy = 900;\nTs_tertiary = Ts_e"
 "nergy/alpha;\n\nK_SOC = -alpha/(3600*Q_Ah);\n\n% Carga trifasica PQ variable"
 "\nFP_load = 0.95;\nk_PQ = tan(acos(FP_load));\ntau_load = 20e-3;\nVdq_load_mi"
-"n = 0.8*sqrt(2/3)*V_LL;\n\nr_load = 1000\n\n\n% Carga de impedancia constante"
-" - Prueba D\nP_test = 50e3;\nQ_test = P_test*tan(acos(0.95));\n\nR_test = V_L"
-"L^2/P_test;\nL_test = V_LL^2/(2*pi*50*Q_test);\n\n"
+"n = 0.8*sqrt(2/3)*V_LL;\n\nr_load = 100;\n\n\n"
   InitialState  "1"
   SystemState   ""
   JacobianComputation "2"
@@ -111,8 +109,8 @@ Plecs {
   IncompatibleInitialConditionMsg "2"
   Schematic {
     Location      [-1920, 23; 0, 989]
-    ZoomFactor    1.30957
-    SliderPosition [2811, 751]
+    ZoomFactor    0.873844
+    SliderPosition [1247, 1411]
     ShowBrowser   off
     BrowserWidth  100
     Component {
@@ -37562,9 +37560,9 @@ Plecs {
         Direction     left
       }
       Schematic {
-        Location      [-1874, 163; -374, 789]
-        ZoomFactor    1.30957
-        SliderPosition [-1, 54]
+        Location      [0, 163; 1500, 789]
+        ZoomFactor    2.94117
+        SliderPosition [337, 568]
         ShowBrowser   off
         BrowserWidth  100
         Component {
@@ -38255,9 +38253,9 @@ Plecs {
         }
         Connection {
           Type          Signal
-          SrcComponent  "Constant"
-          SrcTerminal   1
-          Points        [210, 455; 210, 330; 225, 330]
+          SrcComponent  "Voltage_abc_to_dq"
+          SrcTerminal   2
+          Points        [225, 330]
           Branch {
             Points        [225, 455]
             DstComponent  "Voltage_squared_vector"
@@ -43183,130 +43181,51 @@ Plecs {
       }
     }
     Component {
-      Type          Resistor
-      Name          "R16"
-      Show          off
-      Position      [2350, 2520]
-      Direction     up
-      Flipped       off
-      LabelPosition east
-      Parameter {
-        Variable      "R"
-        Value         "R_test"
-        Show          off
-      }
-    }
-    Component {
-      Type          Inductor
-      Name          "L1"
-      Show          off
-      Position      [2375, 2520]
-      Direction     down
-      Flipped       off
-      LabelPosition west
-      Parameter {
-        Variable      "L"
-        Value         "L_test"
-        Show          off
-      }
-      Parameter {
-        Variable      "i_init"
-        Value         "0"
-        Show          off
-      }
-    }
-    Component {
-      Type          Resistor
-      Name          "R17"
-      Show          off
-      Position      [2425, 2520]
-      Direction     up
-      Flipped       off
-      LabelPosition east
-      Parameter {
-        Variable      "R"
-        Value         "R_test"
-        Show          off
-      }
-    }
-    Component {
-      Type          Inductor
-      Name          "L2"
-      Show          off
-      Position      [2450, 2520]
-      Direction     down
-      Flipped       off
-      LabelPosition west
-      Parameter {
-        Variable      "L"
-        Value         "L_test"
-        Show          off
-      }
-      Parameter {
-        Variable      "i_init"
-        Value         "0"
-        Show          off
-      }
-    }
-    Component {
-      Type          Resistor
-      Name          "R18"
-      Show          off
-      Position      [2500, 2520]
-      Direction     up
-      Flipped       off
-      LabelPosition east
-      Parameter {
-        Variable      "R"
-        Value         "R_test"
-        Show          off
-      }
-    }
-    Component {
-      Type          Inductor
-      Name          "L3"
-      Show          off
-      Position      [2525, 2520]
-      Direction     down
-      Flipped       off
-      LabelPosition west
-      Parameter {
-        Variable      "L"
-        Value         "L_test"
-        Show          off
-      }
-      Parameter {
-        Variable      "i_init"
-        Value         "0"
-        Show          off
-      }
-    }
-    Component {
-      Type          Ground
-      Name          "Ground5"
-      Show          off
-      Position      [2470, 2650]
-      Direction     up
-      Flipped       off
-      LabelPosition east
-    }
-    Component {
       Type          Constant
       Name          "Constant1"
       Show          on
-      Position      [2495, 2025]
+      Position      [2525, 2005]
       Direction     right
       Flipped       off
       LabelPosition south
       Frame         [-10, -10; 10, 10]
       Parameter {
         Variable      "Value"
-        Value         "50e3"
+        Value         "V_LL^2/r_load"
         Show          off
       }
       Parameter {
         Variable      "DataType"
         Value         "10"
+        Show          off
+      }
+    }
+    Component {
+      Type          Sum
+      Name          "Sum"
+      Show          off
+      Position      [2625, 1925]
+      Direction     up
+      Flipped       off
+      LabelPosition south
+      Parameter {
+        Variable      "IconShape"
+        Value         "2"
+        Show          off
+      }
+      Parameter {
+        Variable      "Inputs"
+        Value         "|+-"
+        Show          off
+      }
+      Parameter {
+        Variable      "DataType"
+        Value         "11"
+        Show          off
+      }
+      Parameter {
+        Variable      "DataTypeOverflowMode"
+        Value         "1"
         Show          off
       }
     }
@@ -43976,9 +43895,16 @@ Plecs {
       SrcTerminal   6
       Points        [2320, 1170]
       Branch {
-        Points        [2320, 2360]
-        DstComponent  "3ph Meter"
-        DstTerminal   3
+        Points        [2320, 1935]
+        Branch {
+          Points        [2320, 2360]
+          DstComponent  "3ph Meter"
+          DstTerminal   3
+        }
+        Branch {
+          DstComponent  "3ph Meter3"
+          DstTerminal   6
+        }
       }
       Branch {
         Points        [2320, 410]
@@ -43992,9 +43918,16 @@ Plecs {
       SrcTerminal   5
       Points        [2360, 1160]
       Branch {
-        Points        [2360, 2350]
-        DstComponent  "3ph Meter"
-        DstTerminal   2
+        Points        [2360, 1925]
+        Branch {
+          Points        [2360, 2350]
+          DstComponent  "3ph Meter"
+          DstTerminal   2
+        }
+        Branch {
+          DstComponent  "3ph Meter3"
+          DstTerminal   5
+        }
       }
       Branch {
         Points        [2360, 400]
@@ -44008,9 +43941,16 @@ Plecs {
       SrcTerminal   4
       Points        [2400, 1150]
       Branch {
-        Points        [2400, 2340]
-        DstComponent  "3ph Meter"
-        DstTerminal   1
+        Points        [2400, 1915]
+        Branch {
+          Points        [2400, 2340]
+          DstComponent  "3ph Meter"
+          DstTerminal   1
+        }
+        Branch {
+          DstComponent  "3ph Meter3"
+          DstTerminal   4
+        }
       }
       Branch {
         Points        [2400, 390]
@@ -45319,22 +45259,6 @@ Plecs {
       }
     }
     Connection {
-      Type          Signal
-      SrcComponent  "Power_factor"
-      SrcTerminal   2
-      Points        [2735, 1980]
-      Branch {
-        Points        [2810, 1980; 2810, 1960; 2890, 1960; 2890, 2065]
-        DstComponent  "Load Current Reference1"
-        DstTerminal   3
-      }
-      Branch {
-        Points        [2735, 2045]
-        DstComponent  "Q_ref_var"
-        DstTerminal   1
-      }
-    }
-    Connection {
       Type          Wire
       SrcComponent  "Ground3"
       SrcTerminal   1
@@ -45496,53 +45420,6 @@ Plecs {
     }
     Connection {
       Type          Wire
-      SrcComponent  "R16"
-      SrcTerminal   2
-      Points        [2350, 2555; 2360, 2555]
-      Branch {
-        Points        [2375, 2555]
-        DstComponent  "L1"
-        DstTerminal   1
-      }
-      Branch {
-        Points        [2360, 2585; 2440, 2585]
-        Branch {
-          Points        [2470, 2585]
-          Branch {
-            Points        [2515, 2585; 2515, 2560]
-            Branch {
-              Points        [2500, 2560]
-              DstComponent  "R18"
-              DstTerminal   2
-            }
-            Branch {
-              Points        [2525, 2560]
-              DstComponent  "L3"
-              DstTerminal   1
-            }
-          }
-          Branch {
-            DstComponent  "Ground5"
-            DstTerminal   1
-          }
-        }
-        Branch {
-          Points        [2440, 2555]
-          Branch {
-            Points        [2425, 2555]
-            DstComponent  "R17"
-            DstTerminal   2
-          }
-          Branch {
-            Points        [2450, 2555]
-            DstComponent  "L2"
-            DstTerminal   1
-          }
-        }
-      }
-    }
-    Connection {
-      Type          Wire
       SrcComponent  "Load_Ia"
       SrcTerminal   1
       Points        [2800, 2440]
@@ -45587,41 +45464,48 @@ Plecs {
       }
     }
     Connection {
-      Type          Wire
-      SrcComponent  "R16"
+      Type          Signal
+      SrcComponent  "Constant1"
       SrcTerminal   1
-      Points        [2350, 2480; 2375, 2480]
-      DstComponent  "L1"
-      DstTerminal   2
+      Points        [2625, 2005]
+      DstComponent  "Sum"
+      DstTerminal   3
     }
     Connection {
-      Type          Wire
-      SrcComponent  "R17"
-      SrcTerminal   1
-      Points        [2425, 2480; 2450, 2480]
-      DstComponent  "L2"
-      DstTerminal   2
+      Type          Signal
+      SrcComponent  "Power_factor"
+      SrcTerminal   2
+      Points        [2735, 1980]
+      Branch {
+        Points        [2735, 2045]
+        DstComponent  "Q_ref_var"
+        DstTerminal   1
+      }
+      Branch {
+        Points        [2840, 1980; 2840, 2065]
+        DstComponent  "Load Current Reference1"
+        DstTerminal   3
+      }
     }
     Connection {
-      Type          Wire
-      SrcComponent  "R18"
+      Type          Signal
+      SrcComponent  "Sum"
       SrcTerminal   1
-      Points        [2500, 2485; 2525, 2485]
-      DstComponent  "L3"
+      Points        [2800, 1925; 2800, 1930; 2895, 1930; 2895, 2035]
+      DstComponent  "Load Current Reference1"
       DstTerminal   2
     }
     Connection {
       Type          Signal
-      SrcComponent  "Constant1"
+      SrcComponent  "Test Demand"
       SrcTerminal   1
-      Points        [2605, 2025; 2605, 1925; 2635, 1925]
+      Points        [2590, 1925]
       Branch {
-        Points        [2800, 1925; 2800, 1930; 2895, 1930; 2895, 2035]
-        DstComponent  "Load Current Reference1"
+        DstComponent  "Sum"
         DstTerminal   2
       }
       Branch {
-        Points        [2635, 1980]
+        Points        [2590, 1965; 2635, 1965; 2635, 1980]
         Branch {
           DstComponent  "Power_factor"
           DstTerminal   1
