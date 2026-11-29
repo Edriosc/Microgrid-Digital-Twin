@@ -3,7 +3,7 @@ Plecs {
   Version       "5.0"
   CircuitModel  "ContStateSpace"
   StartTime     "0.0"
-  TimeSpan      "2"
+  TimeSpan      "4"
   Timeout       ""
   Solver        "auto"
   MaxStep       "2e-5"
@@ -65,7 +65,9 @@ Plecs {
 "========================\n\nalpha = 60;\nTs_energy = 900;\nTs_tertiary = Ts_e"
 "nergy/alpha;\n\nK_SOC = -alpha/(3600*Q_Ah);\n\n% Carga trifasica PQ variable"
 "\nFP_load = 0.95;\nk_PQ = tan(acos(FP_load));\ntau_load = 20e-3;\nVdq_load_mi"
-"n = 0.8*sqrt(2/3)*V_LL;\n\nr_load = 1000\n\n"
+"n = 0.8*sqrt(2/3)*V_LL;\n\nr_load = 1000\n\n\n% Carga de impedancia constante"
+" - Prueba D\nP_test = 50e3;\nQ_test = P_test*tan(acos(0.95));\n\nR_test = V_L"
+"L^2/P_test;\nL_test = V_LL^2/(2*pi*50*Q_test);\n\n"
   InitialState  "1"
   SystemState   ""
   JacobianComputation "2"
@@ -109,8 +111,8 @@ Plecs {
   IncompatibleInitialConditionMsg "2"
   Schematic {
     Location      [-1920, 23; 0, 989]
-    ZoomFactor    1.71498
-    SliderPosition [594, 894]
+    ZoomFactor    1.30957
+    SliderPosition [2811, 751]
     ShowBrowser   off
     BrowserWidth  100
     Component {
@@ -9536,7 +9538,7 @@ Plecs {
       Type          Subsystem
       Name          "Current reference"
       Show          on
-      Position      [995, 835]
+      Position      [915, 835]
       Direction     up
       Flipped       off
       LabelPosition none
@@ -9917,7 +9919,7 @@ Plecs {
       Type          Scope
       Name          "Scope21"
       Show          on
-      Position      [1145, 720]
+      Position      [1065, 720]
       Direction     up
       Flipped       off
       LabelPosition south
@@ -9975,7 +9977,7 @@ Plecs {
       Type          From
       Name          "From61"
       Show          off
-      Position      [1150, 830]
+      Position      [1070, 830]
       Direction     right
       Flipped       off
       LabelPosition south
@@ -10010,7 +10012,7 @@ Plecs {
       Type          From
       Name          "From62"
       Show          off
-      Position      [1150, 845]
+      Position      [1070, 845]
       Direction     right
       Flipped       off
       LabelPosition south
@@ -10045,7 +10047,7 @@ Plecs {
       Type          Product
       Name          "Product2"
       Show          off
-      Position      [1190, 835]
+      Position      [1110, 835]
       Direction     up
       Flipped       off
       LabelPosition south
@@ -10074,7 +10076,7 @@ Plecs {
       Type          Gain
       Name          "Gain1"
       Show          on
-      Position      [1240, 835]
+      Position      [1160, 835]
       Direction     right
       Flipped       off
       LabelPosition south
@@ -10108,7 +10110,7 @@ Plecs {
       Type          Sum
       Name          "Sum2"
       Show          off
-      Position      [1315, 795]
+      Position      [1235, 795]
       Direction     up
       Flipped       off
       LabelPosition south
@@ -10137,7 +10139,7 @@ Plecs {
       Type          From
       Name          "From67"
       Show          off
-      Position      [1150, 925]
+      Position      [1070, 925]
       Direction     right
       Flipped       off
       LabelPosition south
@@ -10172,7 +10174,7 @@ Plecs {
       Type          Product
       Name          "Product3"
       Show          off
-      Position      [1190, 915]
+      Position      [1110, 915]
       Direction     up
       Flipped       off
       LabelPosition south
@@ -10201,7 +10203,7 @@ Plecs {
       Type          Gain
       Name          "Gain2"
       Show          on
-      Position      [1240, 915]
+      Position      [1160, 915]
       Direction     right
       Flipped       off
       LabelPosition south
@@ -10235,7 +10237,7 @@ Plecs {
       Type          Sum
       Name          "Sum3"
       Show          off
-      Position      [1315, 875]
+      Position      [1235, 875]
       Direction     up
       Flipped       off
       LabelPosition south
@@ -10264,7 +10266,7 @@ Plecs {
       Type          From
       Name          "From68"
       Show          off
-      Position      [1150, 910]
+      Position      [1070, 910]
       Direction     right
       Flipped       off
       LabelPosition south
@@ -10453,7 +10455,7 @@ Plecs {
       Type          From
       Name          "From28"
       Show          off
-      Position      [925, 1030]
+      Position      [875, 1030]
       Direction     up
       Flipped       off
       LabelPosition east
@@ -10488,7 +10490,7 @@ Plecs {
       Type          From
       Name          "From29"
       Show          off
-      Position      [1000, 1030]
+      Position      [930, 1030]
       Direction     up
       Flipped       off
       LabelPosition east
@@ -10523,7 +10525,7 @@ Plecs {
       Type          Subsystem
       Name          "abc/dq12"
       Show          on
-      Position      [970, 970]
+      Position      [890, 970]
       Direction     left
       Flipped       off
       LabelPosition none
@@ -20129,13 +20131,13 @@ Plecs {
       Type          FromFile
       Name          "From File"
       Show          off
-      Position      [335, 810]
+      Position      [255, 810]
       Direction     right
       Flipped       off
       LabelPosition north
       Parameter {
         Variable      "Filename"
-        Value         "BESS_PV_simultaneous_test"
+        Value         "BESS_stability_extended_test"
         Show          off
         Evaluate      off
       }
@@ -20184,7 +20186,7 @@ Plecs {
       Type          SignalDemux
       Name          "Demux"
       Show          off
-      Position      [410, 810]
+      Position      [330, 810]
       Direction     right
       Flipped       on
       LabelPosition south
@@ -20204,7 +20206,7 @@ Plecs {
       Flipped       off
       LabelPosition south
       Frame         [-15, -15; 15, 15]
-      Location      [-1920, 23; 0, 1011]
+      Location      [0, 24; 1920, 1012]
       State         "AAAA/wAAAAD9AAAAAgAAAAEAAAAAAAAAAPwCAAAAA/sAAAAQAFoAbwBvA"
 "G0AQQByAGUAYQAAAAAA/////wAAADAA////+wAAABQAUwBhAHYAZQBkAFYAaQBlAHcAcwAAAAAA//"
 "///wAAAGIA////+wAAAAwAVAByAGEAYwBlAHMAAAAAAP////8AAABiAP///wAAAAMAAAAAAAAAAPw"
@@ -20373,7 +20375,7 @@ Plecs {
       Type          RateLimiter
       Name          "Rate Limiter"
       Show          off
-      Position      [480, 775]
+      Position      [400, 775]
       Direction     right
       Flipped       off
       LabelPosition south
@@ -20397,7 +20399,7 @@ Plecs {
       Type          RateLimiter
       Name          "Rate Limiter1"
       Show          off
-      Position      [480, 855]
+      Position      [400, 855]
       Direction     right
       Flipped       off
       LabelPosition south
@@ -37560,9 +37562,9 @@ Plecs {
         Direction     left
       }
       Schematic {
-        Location      [0, 24; 1500, 650]
-        ZoomFactor    1
-        SliderPosition [0, 0]
+        Location      [-1874, 163; -374, 789]
+        ZoomFactor    1.30957
+        SliderPosition [-1, 54]
         ShowBrowser   off
         BrowserWidth  100
         Component {
@@ -37646,7 +37648,7 @@ Plecs {
           SrcComponent  "Components/Control/Transformations/3ph->RRF"
           Name          "Voltage_abc_to_dq"
           Show          on
-          Position      [200, 330]
+          Position      [175, 330]
           Direction     up
           Flipped       off
           LabelPosition south
@@ -38085,6 +38087,26 @@ Plecs {
             Show          off
           }
         }
+        Component {
+          Type          Constant
+          Name          "Constant"
+          Show          on
+          Position      [145, 455]
+          Direction     right
+          Flipped       off
+          LabelPosition south
+          Frame         [-10, -10; 10, 10]
+          Parameter {
+            Variable      "Value"
+            Value         "[sqrt(2/3)*V_LL, 0]"
+            Show          off
+          }
+          Parameter {
+            Variable      "DataType"
+            Value         "10"
+            Show          off
+          }
+        }
         Connection {
           Type          Signal
           SrcComponent  "P_ref_W"
@@ -38115,39 +38137,13 @@ Plecs {
           SrcTerminal   1
           Points        [110, 390]
           Branch {
-            Points        [145, 390; 145, 335]
+            Points        [145, 390]
             DstComponent  "Voltage_abc_to_dq"
             DstTerminal   3
           }
           Branch {
             Points        [110, 525; 1245, 525; 1245, 150]
             DstComponent  "Current_dq_to_abc"
-            DstTerminal   3
-          }
-        }
-        Connection {
-          Type          Signal
-          SrcComponent  "Voltage_abc_to_dq"
-          SrcTerminal   2
-          Points        [240, 330]
-          Branch {
-            Points        [270, 330; 270, 210]
-            DstComponent  "Rotate_dq_for_Q"
-            DstTerminal   1
-          }
-          Branch {
-            Points        [255, 330; 255, 100; 435, 100; 435, 95]
-            DstComponent  "P_times_vdq"
-            DstTerminal   3
-          }
-          Branch {
-            Points        [240, 445]
-            DstComponent  "Voltage_squared_vector"
-            DstTerminal   2
-          }
-          Branch {
-            Points        [225, 330; 225, 455]
-            DstComponent  "Voltage_squared_vector"
             DstTerminal   3
           }
         }
@@ -38256,6 +38252,38 @@ Plecs {
           SrcTerminal   2
           DstComponent  "I_load_abc"
           DstTerminal   1
+        }
+        Connection {
+          Type          Signal
+          SrcComponent  "Constant"
+          SrcTerminal   1
+          Points        [210, 455; 210, 330; 225, 330]
+          Branch {
+            Points        [225, 455]
+            DstComponent  "Voltage_squared_vector"
+            DstTerminal   3
+          }
+          Branch {
+            Points        [240, 330]
+            Branch {
+              Points        [240, 445]
+              DstComponent  "Voltage_squared_vector"
+              DstTerminal   2
+            }
+            Branch {
+              Points        [255, 330]
+              Branch {
+                Points        [270, 330; 270, 210]
+                DstComponent  "Rotate_dq_for_Q"
+                DstTerminal   1
+              }
+              Branch {
+                Points        [255, 100; 435, 100; 435, 95]
+                DstComponent  "P_times_vdq"
+                DstTerminal   3
+              }
+            }
+          }
         }
       }
     }
@@ -38962,7 +38990,7 @@ Plecs {
       Type          Subsystem
       Name          "Test Demand"
       Show          on
-      Position      [2535, 1925]
+      Position      [2500, 1925]
       Direction     up
       Flipped       off
       LabelPosition south
@@ -39436,7 +39464,7 @@ Plecs {
       Flipped       off
       LabelPosition south
       Frame         [-15, -15; 15, 15]
-      Location      [-1920, 23; 0, 1011]
+      Location      [0, 24; 1920, 1012]
       State         "AAAA/wAAAAD9AAAAAgAAAAEAAAAAAAAAAPwCAAAAA/sAAAAQAFoAbwBvA"
 "G0AQQByAGUAYQAAAAAA/////wAAADAA////+wAAABQAUwBhAHYAZQBkAFYAaQBlAHcAcwAAAAAA//"
 "///wAAAGIA////+wAAAAwAVAByAGEAYwBlAHMAAAAAAP////8AAABiAP///wAAAAMAAAAAAAAAAPw"
@@ -39524,7 +39552,7 @@ Plecs {
       Type          Subsystem
       Name          "BESS Power Management1"
       Show          on
-      Position      [735, 835]
+      Position      [655, 835]
       Direction     up
       Flipped       off
       LabelPosition south
@@ -39563,8 +39591,8 @@ Plecs {
       }
       Schematic {
         Location      [0, 24; 1500, 850]
-        ZoomFactor    1.49863
-        SliderPosition [551, 62]
+        ZoomFactor    1
+        SliderPosition [95, 0]
         ShowBrowser   off
         BrowserWidth  100
         Component {
@@ -40817,7 +40845,7 @@ Plecs {
                 Direction     left
               }
               Schematic {
-                Location      [0, 24; 1500, 850]
+                Location      [0, 23; 1920, 989]
                 ZoomFactor    1
                 SliderPosition [0, 0]
                 ShowBrowser   off
@@ -42454,7 +42482,7 @@ Plecs {
       Type          From
       Name          "From8"
       Show          off
-      Position      [525, 950]
+      Position      [445, 950]
       Direction     right
       Flipped       off
       LabelPosition south
@@ -42489,16 +42517,22 @@ Plecs {
       Type          Scope
       Name          "Scope9"
       Show          on
-      Position      [555, 730]
+      Position      [475, 730]
       Direction     up
       Flipped       off
       LabelPosition south
       Frame         [-15, -15; 15, 15]
-      Location      [0, 0; 0, 0]
-      State         ""
-      SavedViews    ""
-      HeaderState   ""
-      PlotPalettes  ""
+      Location      [0, 24; 1920, 1012]
+      State         "AAAA/wAAAAD9AAAAAgAAAAEAAAAAAAAAAPwCAAAAA/sAAAAQAFoAbwBvA"
+"G0AQQByAGUAYQAAAAAA/////wAAADAA////+wAAABQAUwBhAHYAZQBkAFYAaQBlAHcAcwAAAAAA//"
+"///wAAAGIA////+wAAAAwAVAByAGEAYwBlAHMAAAAAAP////8AAABiAP///wAAAAMAAAAAAAAAAPw"
+"BAAAAAfsAAAAUAEQAYQB0AGEAVwBpAGQAZwBlAHQAAAAAAP////8AAABEAP///wAAB4AAAAO9AAAA"
+"BAAAAAQAAAAIAAAACPwAAAABAAAAAgAAAAEAAAAOAFQAbwBvAGwAQgBhAHIBAAAAAP////8AAAAAA"
+"AAAAA=="
+      SavedViews    "AAAAAgAAAAA="
+      HeaderState   "{\"DefaultSecSize\":0,\"FirstSecSize\":127,\"Labels\":[],"
+"\"VisualIdxs\":[]}"
+      PlotPalettes  "AAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
       Axes          "1"
       TimeRange     "0.0"
       ScrollingMode "1"
@@ -42541,16 +42575,16 @@ Plecs {
       Type          Scope
       Name          "Scope10"
       Show          on
-      Position      [615, 935]
+      Position      [535, 935]
       Direction     up
       Flipped       off
       LabelPosition south
       Frame         [-15, -15; 15, 15]
-      Location      [-1279, 276; -929, 507]
+      Location      [0, 24; 1920, 1012]
       State         "AAAA/wAAAAD9AAAAAgAAAAEAAAAAAAAAAPwCAAAAA/sAAAAQAFoAbwBvA"
 "G0AQQByAGUAYQAAAAAA/////wAAADAA////+wAAABQAUwBhAHYAZQBkAFYAaQBlAHcAcwAAAAAA//"
 "///wAAAGIA////+wAAAAwAVAByAGEAYwBlAHMAAAAAAP////8AAABiAP///wAAAAMAAAAAAAAAAPw"
-"BAAAAAfsAAAAUAEQAYQB0AGEAVwBpAGQAZwBlAHQAAAAAAP////8AAABEAP///wAAAV4AAADIAAAA"
+"BAAAAAfsAAAAUAEQAYQB0AGEAVwBpAGQAZwBlAHQAAAAAAP////8AAABEAP///wAAB4AAAAO9AAAA"
 "BAAAAAQAAAAIAAAACPwAAAABAAAAAgAAAAEAAAAOAFQAbwBvAGwAQgBhAHIBAAAAAP////8AAAAAA"
 "AAAAA=="
       SavedViews    "AAAAAgAAAAA="
@@ -42599,16 +42633,16 @@ Plecs {
       Type          Scope
       Name          "Scope26"
       Show          on
-      Position      [925, 725]
+      Position      [845, 725]
       Direction     up
       Flipped       off
       LabelPosition south
       Frame         [-15, -15; 15, 15]
-      Location      [-1279, 276; -929, 507]
+      Location      [0, 24; 1920, 1012]
       State         "AAAA/wAAAAD9AAAAAgAAAAEAAAAAAAAAAPwCAAAAA/sAAAAQAFoAbwBvA"
 "G0AQQByAGUAYQAAAAAA/////wAAADAA////+wAAABQAUwBhAHYAZQBkAFYAaQBlAHcAcwAAAAAA//"
 "///wAAAGIA////+wAAAAwAVAByAGEAYwBlAHMAAAAAAP////8AAABiAP///wAAAAMAAAAAAAAAAPw"
-"BAAAAAfsAAAAUAEQAYQB0AGEAVwBpAGQAZwBlAHQAAAAAAP////8AAABEAP///wAAAV4AAADIAAAA"
+"BAAAAAfsAAAAUAEQAYQB0AGEAVwBpAGQAZwBlAHQAAAAAAP////8AAABEAP///wAAB4AAAAO9AAAA"
 "BAAAAAQAAAAIAAAACPwAAAABAAAAAgAAAAEAAAAOAFQAbwBvAGwAQgBhAHIBAAAAAP////8AAAAAA"
 "AAAAA=="
       SavedViews    "AAAAAgAAAAA="
@@ -42657,16 +42691,16 @@ Plecs {
       Type          Scope
       Name          "Scope27"
       Show          on
-      Position      [905, 955]
+      Position      [825, 955]
       Direction     up
       Flipped       off
       LabelPosition south
       Frame         [-15, -15; 15, 15]
-      Location      [-1279, 276; -929, 507]
+      Location      [0, 31; 958, 494]
       State         "AAAA/wAAAAD9AAAAAgAAAAEAAAAAAAAAAPwCAAAAA/sAAAAQAFoAbwBvA"
 "G0AQQByAGUAYQAAAAAA/////wAAADAA////+wAAABQAUwBhAHYAZQBkAFYAaQBlAHcAcwAAAAAA//"
 "///wAAAGIA////+wAAAAwAVAByAGEAYwBlAHMAAAAAAP////8AAABiAP///wAAAAMAAAAAAAAAAPw"
-"BAAAAAfsAAAAUAEQAYQB0AGEAVwBpAGQAZwBlAHQAAAAAAP////8AAABEAP///wAAAV4AAADIAAAA"
+"BAAAAAfsAAAAUAEQAYQB0AGEAVwBpAGQAZwBlAHQAAAAAAP////8AAABEAP///wAAA74AAAGwAAAA"
 "BAAAAAQAAAAIAAAACPwAAAABAAAAAgAAAAEAAAAOAFQAbwBvAGwAQgBhAHIBAAAAAP////8AAAAAA"
 "AAAAA=="
       SavedViews    "AAAAAgAAAAA="
@@ -42709,6 +42743,571 @@ Plecs {
           KeepBaseline  off
           BaselineValue 0
         }
+      }
+    }
+    Component {
+      Type          Subsystem
+      Name          "DQ Current Limiter"
+      Show          on
+      Position      [1330, 835]
+      Direction     up
+      Flipped       off
+      LabelPosition south
+      Frame         [-45, -60; 45, 60]
+      SampleTime    "-1"
+      CodeGenDiscretizationMethod "2"
+      CodeGenTarget "Generic"
+      MaskDisplayLang "2"
+      MaskIconFrame on
+      MaskIconOpaque off
+      MaskIconRotates on
+      Terminal {
+        Type          Output
+        Position      [49, -40]
+        Direction     right
+      }
+      Terminal {
+        Type          Output
+        Position      [49, 40]
+        Direction     right
+      }
+      Terminal {
+        Type          Input
+        Position      [-45, -40]
+        Direction     left
+      }
+      Terminal {
+        Type          Input
+        Position      [-45, 40]
+        Direction     left
+      }
+      Schematic {
+        Location      [0, 24; 1500, 850]
+        ZoomFactor    1
+        SliderPosition [0, 0]
+        ShowBrowser   off
+        BrowserWidth  100
+        Component {
+          Type          Input
+          Name          "id"
+          Show          on
+          Position      [70, 100]
+          Direction     right
+          Flipped       off
+          LabelPosition south
+          Parameter {
+            Variable      "Index"
+            Value         "3"
+            Show          on
+          }
+          Parameter {
+            Variable      "Width"
+            Value         "1"
+            Show          off
+          }
+        }
+        Component {
+          Type          Input
+          Name          "iq"
+          Show          on
+          Position      [70, 300]
+          Direction     right
+          Flipped       off
+          LabelPosition south
+          Parameter {
+            Variable      "Index"
+            Value         "4"
+            Show          on
+          }
+          Parameter {
+            Variable      "Width"
+            Value         "1"
+            Show          off
+          }
+        }
+        Component {
+          Type          Product
+          Name          "d_square"
+          Show          on
+          Position      [240, 155]
+          Direction     up
+          Flipped       off
+          LabelPosition south
+          Parameter {
+            Variable      "IconShape"
+            Value         "1"
+            Show          off
+          }
+          Parameter {
+            Variable      "Inputs"
+            Value         "**"
+            Show          off
+          }
+          Parameter {
+            Variable      "DataType"
+            Value         "11"
+            Show          off
+          }
+          Parameter {
+            Variable      "DataTypeOverflowMode"
+            Value         "1"
+            Show          off
+          }
+        }
+        Component {
+          Type          Product
+          Name          "q_square"
+          Show          on
+          Position      [240, 245]
+          Direction     up
+          Flipped       off
+          LabelPosition south
+          Parameter {
+            Variable      "IconShape"
+            Value         "1"
+            Show          off
+          }
+          Parameter {
+            Variable      "Inputs"
+            Value         "**"
+            Show          off
+          }
+          Parameter {
+            Variable      "DataType"
+            Value         "11"
+            Show          off
+          }
+          Parameter {
+            Variable      "DataTypeOverflowMode"
+            Value         "1"
+            Show          off
+          }
+        }
+        Component {
+          Type          Sum
+          Name          "norm_squared"
+          Show          on
+          Position      [380, 200]
+          Direction     up
+          Flipped       off
+          LabelPosition south
+          Parameter {
+            Variable      "IconShape"
+            Value         "1"
+            Show          off
+          }
+          Parameter {
+            Variable      "Inputs"
+            Value         "++"
+            Show          off
+          }
+          Parameter {
+            Variable      "DataType"
+            Value         "11"
+            Show          off
+          }
+          Parameter {
+            Variable      "DataTypeOverflowMode"
+            Value         "1"
+            Show          off
+          }
+        }
+        Component {
+          Type          Function
+          Name          "scale_k"
+          Show          on
+          Position      [520, 200]
+          Direction     right
+          Flipped       off
+          LabelPosition south
+          Frame         [-35, -15; 35, 15]
+          Parameter {
+            Variable      "f(u)"
+            Value         "I_peak/sqrt(max(I_peak^2,u))"
+            Show          off
+          }
+        }
+        Component {
+          Type          Product
+          Name          "d_limited"
+          Show          on
+          Position      [730, 100]
+          Direction     up
+          Flipped       off
+          LabelPosition south
+          Parameter {
+            Variable      "IconShape"
+            Value         "1"
+            Show          off
+          }
+          Parameter {
+            Variable      "Inputs"
+            Value         "**"
+            Show          off
+          }
+          Parameter {
+            Variable      "DataType"
+            Value         "11"
+            Show          off
+          }
+          Parameter {
+            Variable      "DataTypeOverflowMode"
+            Value         "1"
+            Show          off
+          }
+        }
+        Component {
+          Type          Product
+          Name          "q_limited"
+          Show          on
+          Position      [730, 300]
+          Direction     up
+          Flipped       off
+          LabelPosition south
+          Parameter {
+            Variable      "IconShape"
+            Value         "1"
+            Show          off
+          }
+          Parameter {
+            Variable      "Inputs"
+            Value         "**"
+            Show          off
+          }
+          Parameter {
+            Variable      "DataType"
+            Value         "11"
+            Show          off
+          }
+          Parameter {
+            Variable      "DataTypeOverflowMode"
+            Value         "1"
+            Show          off
+          }
+        }
+        Component {
+          Type          Output
+          Name          "id_lim"
+          Show          on
+          Position      [875, 100]
+          Direction     right
+          Flipped       off
+          LabelPosition south
+          Parameter {
+            Variable      "Index"
+            Value         "1"
+            Show          on
+          }
+          Parameter {
+            Variable      "Width"
+            Value         "1"
+            Show          off
+          }
+        }
+        Component {
+          Type          Output
+          Name          "iq_lim"
+          Show          on
+          Position      [875, 300]
+          Direction     right
+          Flipped       off
+          LabelPosition south
+          Parameter {
+            Variable      "Index"
+            Value         "2"
+            Show          on
+          }
+          Parameter {
+            Variable      "Width"
+            Value         "1"
+            Show          off
+          }
+        }
+        Component {
+          Type          Scope
+          Name          "k_I"
+          Show          on
+          Position      [680, 200]
+          Direction     up
+          Flipped       off
+          LabelPosition south
+          Frame         [-15, -15; 15, 15]
+          Location      [0, 24; 1920, 1012]
+          State         "AAAA/wAAAAD9AAAAAgAAAAEAAAAAAAAAAPwCAAAAA/sAAAAQAFoAb"
+"wBvAG0AQQByAGUAYQAAAAAA/////wAAADAA////+wAAABQAUwBhAHYAZQBkAFYAaQBlAHcAcwAAAA"
+"AA/////wAAAGIA////+wAAAAwAVAByAGEAYwBlAHMAAAAAAP////8AAABiAP///wAAAAMAAAAAAAA"
+"AAPwBAAAAAfsAAAAUAEQAYQB0AGEAVwBpAGQAZwBlAHQAAAAAAP////8AAABEAP///wAAB4AAAAO9"
+"AAAABAAAAAQAAAAIAAAACPwAAAABAAAAAgAAAAEAAAAOAFQAbwBvAGwAQgBhAHIBAAAAAP////8AA"
+"AAAAAAAAA=="
+          SavedViews    "AAAAAgAAAAA="
+          HeaderState   "{\"DefaultSecSize\":0,\"FirstSecSize\":126,\"Labels\""
+":[],\"VisualIdxs\":[]}"
+          PlotPalettes  "AAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+          Axes          "1"
+          TimeRange     "0.0"
+          ScrollingMode "1"
+          SingleTimeAxis "1"
+          Open          "0"
+          Ts            "-1"
+          SampleLimit   "0"
+          XAxisLabel    "Time / s"
+          ShowLegend    "1"
+          Axis {
+            Name          ""
+            AutoScale     1
+            MinValue      0
+            MaxValue      1
+            Signals       {}
+            SignalTypes   [ ]
+            Untangle      0
+            KeepBaseline  off
+            BaselineValue 0
+          }
+          Fourier {
+            SingleXAxis       on
+            AxisLabel         "Frequency / Hz"
+            Scaling           0
+            PhaseDisplay      0
+            ShowFourierLegend off
+            Axis {
+              Name          ""
+              AutoScale     1
+              MinValue      0
+              MaxValue      1
+              Signals       {}
+              Untangle      0
+              KeepBaseline  off
+              BaselineValue 0
+            }
+          }
+        }
+        Connection {
+          Type          Signal
+          SrcComponent  "id"
+          SrcTerminal   1
+          Points        [120, 100]
+          Branch {
+            Points        [120, 150; 150, 150]
+            DstComponent  "d_square"
+            DstTerminal   2
+          }
+          Branch {
+            Points        [165, 100; 165, 160]
+            DstComponent  "d_square"
+            DstTerminal   3
+          }
+          Branch {
+            Points        [120, 95]
+            DstComponent  "d_limited"
+            DstTerminal   2
+          }
+        }
+        Connection {
+          Type          Signal
+          SrcComponent  "iq"
+          SrcTerminal   1
+          Points        [120, 300]
+          Branch {
+            Points        [120, 240; 150, 240]
+            DstComponent  "q_square"
+            DstTerminal   2
+          }
+          Branch {
+            Points        [165, 300; 165, 250]
+            DstComponent  "q_square"
+            DstTerminal   3
+          }
+          Branch {
+            Points        [120, 295]
+            DstComponent  "q_limited"
+            DstTerminal   2
+          }
+        }
+        Connection {
+          Type          Signal
+          SrcComponent  "d_square"
+          SrcTerminal   1
+          Points        [310, 155; 310, 195]
+          DstComponent  "norm_squared"
+          DstTerminal   2
+        }
+        Connection {
+          Type          Signal
+          SrcComponent  "q_square"
+          SrcTerminal   1
+          Points        [320, 245; 320, 205]
+          DstComponent  "norm_squared"
+          DstTerminal   3
+        }
+        Connection {
+          Type          Signal
+          SrcComponent  "norm_squared"
+          SrcTerminal   1
+          DstComponent  "scale_k"
+          DstTerminal   1
+        }
+        Connection {
+          Type          Signal
+          SrcComponent  "scale_k"
+          SrcTerminal   2
+          Points        [590, 200]
+          Branch {
+            Points        [590, 105]
+            DstComponent  "d_limited"
+            DstTerminal   3
+          }
+          Branch {
+            Points        [590, 305]
+            DstComponent  "q_limited"
+            DstTerminal   3
+          }
+          Branch {
+            DstComponent  "k_I"
+            DstTerminal   1
+          }
+        }
+        Connection {
+          Type          Signal
+          SrcComponent  "d_limited"
+          SrcTerminal   1
+          DstComponent  "id_lim"
+          DstTerminal   1
+        }
+        Connection {
+          Type          Signal
+          SrcComponent  "q_limited"
+          SrcTerminal   1
+          DstComponent  "iq_lim"
+          DstTerminal   1
+        }
+      }
+    }
+    Component {
+      Type          Resistor
+      Name          "R16"
+      Show          off
+      Position      [2350, 2520]
+      Direction     up
+      Flipped       off
+      LabelPosition east
+      Parameter {
+        Variable      "R"
+        Value         "R_test"
+        Show          off
+      }
+    }
+    Component {
+      Type          Inductor
+      Name          "L1"
+      Show          off
+      Position      [2375, 2520]
+      Direction     down
+      Flipped       off
+      LabelPosition west
+      Parameter {
+        Variable      "L"
+        Value         "L_test"
+        Show          off
+      }
+      Parameter {
+        Variable      "i_init"
+        Value         "0"
+        Show          off
+      }
+    }
+    Component {
+      Type          Resistor
+      Name          "R17"
+      Show          off
+      Position      [2425, 2520]
+      Direction     up
+      Flipped       off
+      LabelPosition east
+      Parameter {
+        Variable      "R"
+        Value         "R_test"
+        Show          off
+      }
+    }
+    Component {
+      Type          Inductor
+      Name          "L2"
+      Show          off
+      Position      [2450, 2520]
+      Direction     down
+      Flipped       off
+      LabelPosition west
+      Parameter {
+        Variable      "L"
+        Value         "L_test"
+        Show          off
+      }
+      Parameter {
+        Variable      "i_init"
+        Value         "0"
+        Show          off
+      }
+    }
+    Component {
+      Type          Resistor
+      Name          "R18"
+      Show          off
+      Position      [2500, 2520]
+      Direction     up
+      Flipped       off
+      LabelPosition east
+      Parameter {
+        Variable      "R"
+        Value         "R_test"
+        Show          off
+      }
+    }
+    Component {
+      Type          Inductor
+      Name          "L3"
+      Show          off
+      Position      [2525, 2520]
+      Direction     down
+      Flipped       off
+      LabelPosition west
+      Parameter {
+        Variable      "L"
+        Value         "L_test"
+        Show          off
+      }
+      Parameter {
+        Variable      "i_init"
+        Value         "0"
+        Show          off
+      }
+    }
+    Component {
+      Type          Ground
+      Name          "Ground5"
+      Show          off
+      Position      [2470, 2650]
+      Direction     up
+      Flipped       off
+      LabelPosition east
+    }
+    Component {
+      Type          Constant
+      Name          "Constant1"
+      Show          on
+      Position      [2495, 2025]
+      Direction     right
+      Flipped       off
+      LabelPosition south
+      Frame         [-10, -10; 10, 10]
+      Parameter {
+        Variable      "Value"
+        Value         "50e3"
+        Show          off
+      }
+      Parameter {
+        Variable      "DataType"
+        Value         "10"
+        Show          off
       }
     }
     Connection {
@@ -43046,7 +43645,7 @@ Plecs {
       Type          Signal
       SrcComponent  "Gain1"
       SrcTerminal   2
-      Points        [1315, 835]
+      Points        [1235, 835]
       DstComponent  "Sum2"
       DstTerminal   3
     }
@@ -43061,7 +43660,7 @@ Plecs {
       Type          Signal
       SrcComponent  "From62"
       SrcTerminal   1
-      Points        [1160, 845]
+      Points        [1080, 845]
       DstComponent  "Product2"
       DstTerminal   3
     }
@@ -43069,7 +43668,7 @@ Plecs {
       Type          Signal
       SrcComponent  "Gain2"
       SrcTerminal   2
-      Points        [1315, 915]
+      Points        [1235, 915]
       DstComponent  "Sum3"
       DstTerminal   3
     }
@@ -43084,7 +43683,7 @@ Plecs {
       Type          Signal
       SrcComponent  "From67"
       SrcTerminal   1
-      Points        [1160, 925]
+      Points        [1080, 925]
       DstComponent  "Product3"
       DstTerminal   3
     }
@@ -43099,9 +43698,9 @@ Plecs {
       Type          Signal
       SrcComponent  "Current reference"
       SrcTerminal   1
-      Points        [1110, 795]
+      Points        [1030, 795]
       Branch {
-        Points        [1110, 720]
+        Points        [1030, 720]
         DstComponent  "Scope21"
         DstTerminal   1
       }
@@ -43256,23 +43855,8 @@ Plecs {
     }
     Connection {
       Type          Signal
-      SrcComponent  "Sum2"
-      SrcTerminal   1
-      DstComponent  "Sum6"
-      DstTerminal   2
-    }
-    Connection {
-      Type          Signal
-      SrcComponent  "Sum3"
-      SrcTerminal   1
-      DstComponent  "Sum7"
-      DstTerminal   2
-    }
-    Connection {
-      Type          Signal
       SrcComponent  "From28"
       SrcTerminal   1
-      Points        [925, 1020]
       DstComponent  "abc/dq12"
       DstTerminal   3
     }
@@ -43280,7 +43864,7 @@ Plecs {
       Type          Signal
       SrcComponent  "From29"
       SrcTerminal   1
-      Points        [1000, 1020]
+      Points        [930, 1020]
       DstComponent  "abc/dq12"
       DstTerminal   4
     }
@@ -43392,16 +43976,9 @@ Plecs {
       SrcTerminal   6
       Points        [2320, 1170]
       Branch {
-        Points        [2320, 1935]
-        Branch {
-          Points        [2320, 2360]
-          DstComponent  "3ph Meter"
-          DstTerminal   3
-        }
-        Branch {
-          DstComponent  "3ph Meter3"
-          DstTerminal   6
-        }
+        Points        [2320, 2360]
+        DstComponent  "3ph Meter"
+        DstTerminal   3
       }
       Branch {
         Points        [2320, 410]
@@ -43415,16 +43992,9 @@ Plecs {
       SrcTerminal   5
       Points        [2360, 1160]
       Branch {
-        Points        [2360, 1925]
-        Branch {
-          Points        [2360, 2350]
-          DstComponent  "3ph Meter"
-          DstTerminal   2
-        }
-        Branch {
-          DstComponent  "3ph Meter3"
-          DstTerminal   5
-        }
+        Points        [2360, 2350]
+        DstComponent  "3ph Meter"
+        DstTerminal   2
       }
       Branch {
         Points        [2360, 400]
@@ -43438,16 +44008,9 @@ Plecs {
       SrcTerminal   4
       Points        [2400, 1150]
       Branch {
-        Points        [2400, 1915]
-        Branch {
-          Points        [2400, 2340]
-          DstComponent  "3ph Meter"
-          DstTerminal   1
-        }
-        Branch {
-          DstComponent  "3ph Meter3"
-          DstTerminal   4
-        }
+        Points        [2400, 2340]
+        DstComponent  "3ph Meter"
+        DstTerminal   1
       }
       Branch {
         Points        [2400, 390]
@@ -43725,7 +44288,7 @@ Plecs {
       Type          Signal
       SrcComponent  "Demux"
       SrcTerminal   2
-      Points        [440, 805; 440, 775]
+      Points        [360, 805; 360, 775]
       DstComponent  "Rate Limiter"
       DstTerminal   1
     }
@@ -43733,7 +44296,7 @@ Plecs {
       Type          Signal
       SrcComponent  "Demux"
       SrcTerminal   3
-      Points        [440, 815; 440, 855]
+      Points        [360, 815; 360, 855]
       DstComponent  "Rate Limiter1"
       DstTerminal   1
     }
@@ -44757,29 +45320,6 @@ Plecs {
     }
     Connection {
       Type          Signal
-      SrcComponent  "Test Demand"
-      SrcTerminal   1
-      Points        [2635, 1925]
-      Branch {
-        Points        [2800, 1925; 2800, 1930; 2895, 1930; 2895, 2035]
-        DstComponent  "Load Current Reference1"
-        DstTerminal   2
-      }
-      Branch {
-        Points        [2635, 1980]
-        Branch {
-          DstComponent  "Power_factor"
-          DstTerminal   1
-        }
-        Branch {
-          Points        [2635, 2045]
-          DstComponent  "P_ref_W"
-          DstTerminal   1
-        }
-      }
-    }
-    Connection {
-      Type          Signal
       SrcComponent  "Power_factor"
       SrcTerminal   2
       Points        [2735, 1980]
@@ -44841,48 +45381,6 @@ Plecs {
       DstTerminal   9
     }
     Connection {
-      Type          Wire
-      SrcComponent  "3ph Meter"
-      SrcTerminal   4
-      Points        [2800, 2340; 2800, 2440]
-      Branch {
-        DstComponent  "Load_Ia"
-        DstTerminal   1
-      }
-      Branch {
-        DstComponent  "R13"
-        DstTerminal   1
-      }
-    }
-    Connection {
-      Type          Wire
-      SrcComponent  "3ph Meter"
-      SrcTerminal   5
-      Points        [2880, 2350; 2880, 2480]
-      Branch {
-        DstComponent  "Load_Ib"
-        DstTerminal   1
-      }
-      Branch {
-        DstComponent  "R14"
-        DstTerminal   1
-      }
-    }
-    Connection {
-      Type          Wire
-      SrcComponent  "3ph Meter"
-      SrcTerminal   6
-      Points        [2960, 2360; 2960, 2510]
-      Branch {
-        DstComponent  "Load_Ic"
-        DstTerminal   1
-      }
-      Branch {
-        DstComponent  "R15"
-        DstTerminal   1
-      }
-    }
-    Connection {
       Type          Signal
       SrcComponent  "SOC Estimator"
       SrcTerminal   1
@@ -44901,7 +45399,7 @@ Plecs {
       Type          Signal
       SrcComponent  "From8"
       SrcTerminal   1
-      Points        [570, 950; 570, 865]
+      Points        [490, 950; 490, 865]
       DstComponent  "BESS Power Management1"
       DstTerminal   5
     }
@@ -44909,14 +45407,14 @@ Plecs {
       Type          Signal
       SrcComponent  "Rate Limiter"
       SrcTerminal   2
-      Points        [520, 775]
+      Points        [440, 775]
       Branch {
-        Points        [555, 775; 555, 805]
+        Points        [475, 775; 475, 805]
         DstComponent  "BESS Power Management1"
         DstTerminal   3
       }
       Branch {
-        Points        [520, 730]
+        Points        [440, 730]
         DstComponent  "Scope9"
         DstTerminal   1
       }
@@ -44925,14 +45423,14 @@ Plecs {
       Type          Signal
       SrcComponent  "Rate Limiter1"
       SrcTerminal   2
-      Points        [550, 855]
+      Points        [470, 855]
       Branch {
-        Points        [565, 855; 565, 835]
+        Points        [485, 855; 485, 835]
         DstComponent  "BESS Power Management1"
         DstTerminal   4
       }
       Branch {
-        Points        [550, 935]
+        Points        [470, 935]
         DstComponent  "Scope10"
         DstTerminal   1
       }
@@ -44941,13 +45439,13 @@ Plecs {
       Type          Signal
       SrcComponent  "BESS Power Management1"
       SrcTerminal   1
-      Points        [880, 820; 880, 795; 890, 795]
+      Points        [800, 820; 800, 795; 810, 795]
       Branch {
         DstComponent  "Current reference"
         DstTerminal   6
       }
       Branch {
-        Points        [890, 725]
+        Points        [810, 725]
         DstComponent  "Scope26"
         DstTerminal   1
       }
@@ -44956,16 +45454,183 @@ Plecs {
       Type          Signal
       SrcComponent  "BESS Power Management1"
       SrcTerminal   2
-      Points        [870, 850]
+      Points        [790, 850]
       Branch {
-        Points        [880, 850; 880, 875]
+        Points        [800, 850; 800, 875]
         DstComponent  "Current reference"
         DstTerminal   5
       }
       Branch {
-        Points        [870, 955]
+        Points        [790, 955]
         DstComponent  "Scope27"
         DstTerminal   1
+      }
+    }
+    Connection {
+      Type          Signal
+      SrcComponent  "Sum2"
+      SrcTerminal   1
+      DstComponent  "DQ Current Limiter"
+      DstTerminal   3
+    }
+    Connection {
+      Type          Signal
+      SrcComponent  "Sum3"
+      SrcTerminal   1
+      DstComponent  "DQ Current Limiter"
+      DstTerminal   4
+    }
+    Connection {
+      Type          Signal
+      SrcComponent  "DQ Current Limiter"
+      SrcTerminal   1
+      DstComponent  "Sum6"
+      DstTerminal   2
+    }
+    Connection {
+      Type          Signal
+      SrcComponent  "DQ Current Limiter"
+      SrcTerminal   2
+      DstComponent  "Sum7"
+      DstTerminal   2
+    }
+    Connection {
+      Type          Wire
+      SrcComponent  "R16"
+      SrcTerminal   2
+      Points        [2350, 2555; 2360, 2555]
+      Branch {
+        Points        [2375, 2555]
+        DstComponent  "L1"
+        DstTerminal   1
+      }
+      Branch {
+        Points        [2360, 2585; 2440, 2585]
+        Branch {
+          Points        [2470, 2585]
+          Branch {
+            Points        [2515, 2585; 2515, 2560]
+            Branch {
+              Points        [2500, 2560]
+              DstComponent  "R18"
+              DstTerminal   2
+            }
+            Branch {
+              Points        [2525, 2560]
+              DstComponent  "L3"
+              DstTerminal   1
+            }
+          }
+          Branch {
+            DstComponent  "Ground5"
+            DstTerminal   1
+          }
+        }
+        Branch {
+          Points        [2440, 2555]
+          Branch {
+            Points        [2425, 2555]
+            DstComponent  "R17"
+            DstTerminal   2
+          }
+          Branch {
+            Points        [2450, 2555]
+            DstComponent  "L2"
+            DstTerminal   1
+          }
+        }
+      }
+    }
+    Connection {
+      Type          Wire
+      SrcComponent  "Load_Ia"
+      SrcTerminal   1
+      Points        [2800, 2440]
+      Branch {
+        DstComponent  "R13"
+        DstTerminal   1
+      }
+      Branch {
+        Points        [2800, 2340]
+        DstComponent  "3ph Meter"
+        DstTerminal   4
+      }
+    }
+    Connection {
+      Type          Wire
+      SrcComponent  "Load_Ib"
+      SrcTerminal   1
+      Points        [2880, 2480]
+      Branch {
+        DstComponent  "R14"
+        DstTerminal   1
+      }
+      Branch {
+        Points        [2880, 2350]
+        DstComponent  "3ph Meter"
+        DstTerminal   5
+      }
+    }
+    Connection {
+      Type          Wire
+      SrcComponent  "Load_Ic"
+      SrcTerminal   1
+      Points        [2960, 2510]
+      Branch {
+        DstComponent  "R15"
+        DstTerminal   1
+      }
+      Branch {
+        Points        [2960, 2360]
+        DstComponent  "3ph Meter"
+        DstTerminal   6
+      }
+    }
+    Connection {
+      Type          Wire
+      SrcComponent  "R16"
+      SrcTerminal   1
+      Points        [2350, 2480; 2375, 2480]
+      DstComponent  "L1"
+      DstTerminal   2
+    }
+    Connection {
+      Type          Wire
+      SrcComponent  "R17"
+      SrcTerminal   1
+      Points        [2425, 2480; 2450, 2480]
+      DstComponent  "L2"
+      DstTerminal   2
+    }
+    Connection {
+      Type          Wire
+      SrcComponent  "R18"
+      SrcTerminal   1
+      Points        [2500, 2485; 2525, 2485]
+      DstComponent  "L3"
+      DstTerminal   2
+    }
+    Connection {
+      Type          Signal
+      SrcComponent  "Constant1"
+      SrcTerminal   1
+      Points        [2605, 2025; 2605, 1925; 2635, 1925]
+      Branch {
+        Points        [2800, 1925; 2800, 1930; 2895, 1930; 2895, 2035]
+        DstComponent  "Load Current Reference1"
+        DstTerminal   2
+      }
+      Branch {
+        Points        [2635, 1980]
+        Branch {
+          DstComponent  "Power_factor"
+          DstTerminal   1
+        }
+        Branch {
+          Points        [2635, 2045]
+          DstComponent  "P_ref_W"
+          DstTerminal   1
+        }
       }
     }
     Annotation {
