@@ -4,7 +4,9 @@
 
 Proyecto de investigación del curso Control Avanzado de Micro-Redes, Universidad de Chile.
 
-**Estado al 30 de noviembre de 2026:** planta eléctrica implementada y validada preliminarmente; perfiles históricos integrados; medición energética en desarrollo. El control terciario, el gemelo digital y el supervisor todavía no están integrados.
+**Estado al 1 de diciembre de 2026:** planta eléctrica y perfiles históricos integrados; Energy Monitoring validado numéricamente durante un día completo con BESS en reposo. Siguiente etapa: comunicación bidireccional Python–PLECS mediante RPC. El control terciario definitivo, gemelo digital y supervisor aún no están implementados.
+
+Para retomar el trabajo con mayor detalle, consultar [contexto técnico y guía de continuidad](docs/PROJECT_CONTEXT.md).
 
 ## 1. Objetivo y alcance
 
@@ -67,7 +69,7 @@ La resistencia paralela resuelve la dependencia topológica de estados y aporta 
 
 Convenciones: P_PCC > 0 es importación; P_BESS > 0 es descarga; P_FV > 0 es generación; P_load > 0 es consumo. PLECS usa W/var y segundos de simulación; Python usa kW/kvar, kWh y horas o timestamps. SOC en pu en las interfaces. Definir explícitamente la frontera de medición para distinguir balance de barra y pérdidas.
 
-**Solver:** el usuario reportó una simulación diaria terminada con paso máximo de 2e-3 s (frente a 2e-5 s iniciales). Es una configuración provisional: falta contrastar cuantitativamente los resultados con el paso original, incluyendo BESS activo y transitorios rápidos. El paso máximo no es el paso efectivo del solver adaptativo.
+**Solver actual:** RADAU, paso máximo 2e-2 s, tolerancia relativa 1e-5, TimeSpan = 1440 s. Configuración verificada en el modelo publicado; la prueba diaria sin despacho del BESS terminó correctamente. Falta contrastar cuantitativamente con el paso original 2e-5 s, incluyendo BESS activo y transitorios rápidos. El paso máximo no es el paso efectivo del solver adaptativo.
 
 ## 4. Datos y reproducibilidad
 
@@ -98,34 +100,41 @@ El EDA genera `results/eda/clean_15min.csv` y archivos de auditoría; el dimensi
 | Red, FV, carga PQ, convertidores, batería y SOC | PLECS | Implementados; pruebas eléctricas realizadas y rama fusionada en main. |
 | Límites de potencia, SOC y corriente del BESS | PLECS | Implementados y probados en los ensayos previos. |
 | Compresión temporal | PLECS | Implementada; comparación previa de factores 30 y 60. |
-| Integración UCSD (día de prueba) | Python + PLECS | Tres CSV y modelo principal publicados. Simulación de 24 h reportada con BESS sin despacho. |
+| Integración UCSD (día de prueba) | Python + PLECS | Implementado; tres CSV, modelo y resultados de 24 h publicados. |
 | Validación numérica del solver | PLECS + Python | Pendiente comparación cuantitativa y costo computacional. |
-| Energy Monitoring | PLECS | Archivo auxiliar desarrollado localmente; última corrección pendiente de ejecución, integración y commit. |
+| Energy Monitoring | PLECS | Integrado y validado en pruebas de 60 y 1440 s con BESS en reposo; pendiente validar carga y descarga significativas. |
 | Control reactivo | Python | Existe prototipo en bess_sizing.py; política definitiva e integración pendientes. |
 | Pronósticos | Python | Pendiente implementación y validación causal. |
 | MPC continuo | Python | Pendiente. |
-| Interfaz de lazo cerrado | Python + PLECS | Pendiente. |
+| Interfaz de lazo cerrado | Python + PLECS | Próxima etapa: RPC nativo de PLECS Standalone; verificar continuidad de estados y tiempos. |
 | Gemelo digital energético | Python | Arquitectura definida; implementación y validación pendientes. |
 | Supervisor | Python | Arquitectura definida; criterio y experimentos pendientes. |
 | Evaluación comparativa | Python + PLECS | Pendiente. |
 
-Las pruebas eléctricas y la simulación diaria se han validado visualmente en las sesiones de trabajo, no mediante una certificación formal de estabilidad. El modelo PLECS principal es demasiado grande para la recuperación completa mediante el conector usado en esta revisión; no se ha reejecutado aquí.
+Las pruebas eléctricas previas incluyen verificaciones visuales y funcionales, no una demostración formal de estabilidad. La simulación diaria se validó cuantitativamente mediante lectura del modelo completo y análisis independiente de los 96 intervalos del CSV publicado; la ejecución de PLECS fue realizada por el usuario.
 
 ### Primera prueba con perfiles históricos
 
 Día local 20 de junio de 2018, SOC inicial 60 %, BESS sin despacho. Archivos de entrada en `plecs/`: `Load_UCSD_20180620.csv`, `PV_UCSD_20180620.csv`, `BESS_UCSD_20180620.csv`. Contienen 96 intervalos de 15 s simulados y una fila final a 1440 s que mantiene el último valor.
 
-Referencias ideales calculadas directamente de esos CSV (sin pérdidas y sin contar la fila terminal como otro intervalo):
+Resultados de la prueba diaria (commit [ea44d4a](https://github.com/Edriosc/Migrogrid-Digital-Twin/commit/ea44d4aa2ccd7d2391413f95408567541be5487c)). Referencia calculada directamente de los perfiles, sin pérdidas y excluyendo la fila terminal como intervalo adicional.
 
-| Magnitud | Valor |
-|---|---:|
-| Energía demandada | 1181,923 kWh |
-| Energía FV | 218,992 kWh |
-| Importación | 962,931 kWh |
-| Exportación | 0 kWh |
-| Peak de importación | 60,156 kW |
+| Magnitud | Referencia ideal | PLECS |
+|---|---:|---:|
+| Energía demandada [kWh] | 1181,923000 | 1181,183814 |
+| Energía FV [kWh] | 218,992000 | 218,991406 |
+| Importación bruta [kWh] | 962,931000 | 962,194012 |
+| Exportación [kWh] | 0 | 0,001525 |
+| Descarga BESS [kWh] | 0 | 0,002803 |
+| Carga BESS [kWh] | 0 | 0,002881 |
+| Peak importado [kW] | 60,156000 | 60,087661 |
+| SOC final [pu] | 0,6 (ideal sin pérdidas) | 0,599873 |
 
-Falta contrastar estos valores con las integrales de las potencias medidas en PLECS. El BESS con referencia nula no implica necesariamente consumo interno exactamente nulo.
+Archivo: `plecs/energy_monitoring.csv`, 97 filas sin encabezado, 14 columnas, tiempos 0:15:1440 s. 384 promedios verificados contra diferencias de energías (error máximo 2,21e-13 kW); peak acumulado correcto en los 96 intervalos; residuo máximo 1,37e-10 kWh. Error relativo absoluto respecto de los perfiles ideales: carga 0,0625 %, FV 0,00027 %, importación bruta 0,0765 %, peak 0,1136 %. No equivale a una validación de convergencia del solver.
+
+La separación de potencias por signo usa ahora f±(P) = (±P + sqrt(P² + eps_P²))/2, eps_P = 0,1 W. Se eliminó la detención por 1001 cruces por cero del bloque P_discharge observada a 1249,885 s. El error de regularización está acotado a 0,0012 kWh diarios por canal; las potencias netas se conservan algebraicamente. Las pequeñas energías de ambos sentidos incluyen transitorios y regularización. El residuo comprueba coherencia en la frontera de barra, no pérdidas totales de la planta.
+
+Energy Monitoring conserva las cinco salidas (energías, promedios, peak, residuo y SOC). Los CSV quedan para perfiles y respaldo; la interfaz RPC será el canal de control en lazo cerrado. El contrato de datos y la prueba de continuidad se detallan en [PROJECT_CONTEXT.md](docs/PROJECT_CONTEXT.md).
 
 ## 6. Hoja de ruta y lugar de implementación
 
@@ -133,17 +142,16 @@ Las rutas nuevas indicadas a continuación son propuestas de organización, no a
 
 | Orden | Funcionalidad pendiente | Dónde | Entregable / verificación |
 |---:|---|---|---|
-| 1 | Terminar Energy Monitoring: energías por sentido, promedios por intervalo, peak, SOC y residuo | PLECS | Integrar subsistema en `plecs/Micro-grid.plecs`. Corregir configuración To File, validar signos y banco de pruebas. |
-| 2 | Comparar solver y auditar balance energético | PLECS + Python | Repetir ensayo eléctrico con BESS activo a distintos pasos; comparar promedios, SOC y transitorios. Validar el día histórico y registrar tiempo/RAM. |
-| 3 | Automatizar generación de perfiles y validación de registros | Python | Propuesta: `src/plecs_profiles.py`, `src/energy_metrics.py`. Exportar W/var y tiempo comprimido; conservar referencias y timestamps. |
-| 4 | Pronósticos causales de carga y FV | Python | Propuesta: `src/forecasting.py`. Persistencia estacional como baseline; AR/ARX como candidatos. Validar error multihorizonte, peaks y sesgos en 2018. |
-| 5 | Control reactivo | Python | Propuesta: `src/reactive_control.py`. Reutilizar lógica de sizing; definir umbral, recarga, límites y condición terminal. |
-| 6 | MPC continuo | Python | Propuesta: `src/mpc.py`. Optimizar carga/descarga, potencia en PCC y restricciones energéticas; aplicar primera acción. |
-| 7 | Comunicación y sincronización Python–PLECS | Python + PLECS | Propuesta: `src/plecs_interface.py` y puertos de referencia/medición en PLECS. Evaluar RPC u otra interfaz soportada; comprobar intercambio por intervalo, continuidad del estado y causalidad. |
-| 8 | Gemelo digital energético | Python | Propuesta: `src/digital_twin.py`. Balance de potencia, evolución SOC, pérdidas/eficiencias coherentes con PLECS, límites y emulación de las políticas. Validar con acciones e inputs comunes antes de introducir pronósticos. |
-| 9 | Perturbaciones de pronóstico | Python | Propuesta: `src/forecast_uncertainty.py`. Calibrar usando residuos de 2018, sin acceso al futuro real. Definir magnitud, ruido/desplazamientos y número de trayectorias. |
-| 10 | Supervisor de estrategias | Python | Propuesta: `src/supervisor.py`. Recibir métricas y referencias candidatas, seleccionar acción, registrar criterio y cambios de estrategia. |
-| 11 | Campaña experimental | Python + PLECS | Propuesta: `src/experiments.py`, `notebooks/`, `results/`. Comparar las tres estrategias en 2019, con iguales restricciones e inicialización; medir tiempos y sensibilidad. |
+| 1 | Comunicación Python–PLECS mediante RPC | Python + PLECS | `src/plecs_interface.py` (propuesto). Habilitar RPC, probar lectura de Outports, referencia externa y restauración de estados entre intervalos. |
+| 2 | Validación con BESS activo y comparación de solver | Python + PLECS | Carga/descarga, SOC, restricciones, transitorios; contrastar paso actual con referencia fina. Registrar tiempo y memoria. |
+| 3 | Automatizar perfiles y análisis de registros | Python | `src/plecs_profiles.py`, `src/energy_metrics.py`. Exportar W/var y tiempo comprimido; conservar timestamps. |
+| 4 | Control reactivo | Python | `src/reactive_control.py`. Reutilizar sizing, definir umbral y recarga, límites y condición terminal; validar en lazo cerrado. |
+| 5 | Pronósticos causales de carga y FV | Python | `src/forecasting.py`. Persistencia estacional como baseline y AR/ARX como candidatos; validar multihorizonte en 2018. |
+| 6 | MPC continuo | Python | `src/mpc.py`. Despacho continuo con restricciones y horizonte móvil, aplicar primera acción. |
+| 7 | Gemelo digital energético | Python | `src/digital_twin.py`. Balance de potencia, SOC, pérdidas/eficiencias y límites; validar contra PLECS con entradas y acciones comunes. |
+| 8 | Perturbaciones de pronóstico | Python | `src/forecast_uncertainty.py`. Calibrar con residuos de 2018; no usar futuro real de 2019. |
+| 9 | Supervisor | Python | `src/supervisor.py`. Evaluar ambas políticas en el gemelo y seleccionar referencia; documentar criterio y cambios. |
+| 10 | Campaña experimental | Python + PLECS | `src/experiments.py`, notebooks y resultados; comparación justa de estrategias en 2019, sensibilidad y costo computacional. |
 
 ### PLECS: responsabilidades permanentes
 
@@ -183,7 +191,8 @@ Comparar control reactivo, MPC y supervisado con idénticas series reales, condi
 ├── data/                     # Datos UCSD originales
 ├── docs/
 │   ├── eda.md
-│   └── electrical_design.md
+│   ├── electrical_design.md
+│   └── PROJECT_CONTEXT.md   # Continuidad técnica
 ├── notebooks/
 │   └── 01_eda_ucsd.ipynb
 ├── plecs/
@@ -191,6 +200,8 @@ Comparar control reactivo, MPC y supervisado con idénticas series reales, condi
 │   ├── Load_UCSD_20180620.csv
 │   ├── PV_UCSD_20180620.csv
 │   ├── BESS_UCSD_20180620.csv
+│   ├── energy_monitoring.csv # Prueba diaria validada
+│   ├── Micro-grid_reactivo.plecs # Variante experimental, no planta de referencia
 │   └── tests/               # Modelos y perfiles de pruebas eléctricas
 ├── src/
 │   ├── eda_clean.py
@@ -203,7 +214,8 @@ Comparar control reactivo, MPC y supervisado con idénticas series reales, condi
 ### Flujo de trabajo Git
 
 - `main`: versiones consolidadas; incluye la fusión de `feature/eda-cleaning` y `feature/electrical-model`.
-- `feature/energy-integration`: rama activa; perfiles históricos y medición energética.
-- Ramas futuras propuestas: `feature/forecasting`, `feature/tertiary-control`, `feature/digital-twin`, `feature/supervisor`. Crear a partir de main actualizado cuando corresponda, tras validar la etapa anterior.
+- `feature/energy-integration`: integración de perfiles y medición energética, validada para el caso sin despacho.
+- `feature/plecs-rpc`: rama de continuación para comunicación Python–PLECS, basada en el estado actualizado de integración energética.
+- Ramas futuras propuestas: `feature/forecasting`, `feature/tertiary-control`, `feature/digital-twin`, `feature/supervisor`.
 
-**Siguiente paso inmediato:** validar el archivo auxiliar Energy Monitoring, copiar el subsistema al modelo principal, configurar exportación a intervalos terciarios y repetir la prueba diaria del 20/06/2018 para verificar numéricamente las energías y el peak.
+**Siguiente paso inmediato:** habilitar RPC y construir una prueba mínima que preserve estados y tiempo de simulación entre dos intervalos de 15 s. No comenzar el MPC ni el gemelo hasta comprobar la interfaz. La fusión de integración energética a main queda a cargo del mantenedor.
