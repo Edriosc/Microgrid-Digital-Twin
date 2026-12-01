@@ -110,10 +110,30 @@ Plecs {
   NetlistParserDetails "2"
   InvalidNetlistFunctionEvaluationMsg "1"
   IncompatibleInitialConditionMsg "2"
+  Terminal {
+    Type          Output
+    Index         "1"
+  }
+  Terminal {
+    Type          Output
+    Index         "2"
+  }
+  Terminal {
+    Type          Output
+    Index         "3"
+  }
+  Terminal {
+    Type          Output
+    Index         "4"
+  }
+  Terminal {
+    Type          Output
+    Index         "5"
+  }
   Schematic {
     Location      [-1920, 23; 0, 989]
-    ZoomFactor    0.873844
-    SliderPosition [1542, 0]
+    ZoomFactor    2.57012
+    SliderPosition [8486, 1977]
     ShowBrowser   off
     BrowserWidth  100
     Component {
@@ -43163,6 +43183,101 @@ Plecs {
         }
       }
     }
+    Component {
+      Type          Output
+      Name          "E_kWh"
+      Show          on
+      Position      [3875, 815]
+      Direction     right
+      Flipped       off
+      LabelPosition south
+      Parameter {
+        Variable      "Index"
+        Value         "1"
+        Show          on
+      }
+      Parameter {
+        Variable      "Width"
+        Value         "6"
+        Show          off
+      }
+    }
+    Component {
+      Type          Output
+      Name          "P_avg_kW"
+      Show          on
+      Position      [3875, 880]
+      Direction     right
+      Flipped       off
+      LabelPosition south
+      Parameter {
+        Variable      "Index"
+        Value         "2"
+        Show          on
+      }
+      Parameter {
+        Variable      "Width"
+        Value         "4"
+        Show          off
+      }
+    }
+    Component {
+      Type          Output
+      Name          "P_peak_kW"
+      Show          on
+      Position      [3875, 945]
+      Direction     right
+      Flipped       off
+      LabelPosition south
+      Parameter {
+        Variable      "Index"
+        Value         "3"
+        Show          on
+      }
+      Parameter {
+        Variable      "Width"
+        Value         "1"
+        Show          off
+      }
+    }
+    Component {
+      Type          Output
+      Name          "E_residual_kWh"
+      Show          on
+      Position      [3875, 1015]
+      Direction     right
+      Flipped       off
+      LabelPosition south
+      Parameter {
+        Variable      "Index"
+        Value         "4"
+        Show          on
+      }
+      Parameter {
+        Variable      "Width"
+        Value         "1"
+        Show          off
+      }
+    }
+    Component {
+      Type          Output
+      Name          "SOC_out_pu"
+      Show          on
+      Position      [3875, 1075]
+      Direction     right
+      Flipped       off
+      LabelPosition south
+      Parameter {
+        Variable      "Index"
+        Value         "5"
+        Show          on
+      }
+      Parameter {
+        Variable      "Width"
+        Value         "1"
+        Show          off
+      }
+    }
     Connection {
       Type          Wire
       SrcComponent  "V3"
@@ -45426,36 +45541,76 @@ Plecs {
       Type          Signal
       SrcComponent  "Energy Monitoring"
       SrcTerminal   1
-      DstComponent  "Scope30"
-      DstTerminal   1
+      Points        [3750, 840]
+      Branch {
+        DstComponent  "Scope30"
+        DstTerminal   1
+      }
+      Branch {
+        Points        [3750, 815]
+        DstComponent  "E_kWh"
+        DstTerminal   1
+      }
     }
     Connection {
       Type          Signal
       SrcComponent  "Energy Monitoring"
       SrcTerminal   2
-      DstComponent  "Scope31"
-      DstTerminal   1
+      Points        [3750, 905]
+      Branch {
+        DstComponent  "Scope31"
+        DstTerminal   1
+      }
+      Branch {
+        Points        [3750, 880]
+        DstComponent  "P_avg_kW"
+        DstTerminal   1
+      }
     }
     Connection {
       Type          Signal
       SrcComponent  "Energy Monitoring"
       SrcTerminal   3
-      DstComponent  "Scope32"
-      DstTerminal   1
+      Points        [3750, 970]
+      Branch {
+        DstComponent  "Scope32"
+        DstTerminal   1
+      }
+      Branch {
+        Points        [3750, 945]
+        DstComponent  "P_peak_kW"
+        DstTerminal   1
+      }
     }
     Connection {
       Type          Signal
       SrcComponent  "Energy Monitoring"
       SrcTerminal   4
-      DstComponent  "Scope33"
-      DstTerminal   1
+      Points        [3750, 1035]
+      Branch {
+        DstComponent  "Scope33"
+        DstTerminal   1
+      }
+      Branch {
+        Points        [3750, 1015]
+        DstComponent  "E_residual_kWh"
+        DstTerminal   1
+      }
     }
     Connection {
       Type          Signal
       SrcComponent  "Energy Monitoring"
       SrcTerminal   5
-      DstComponent  "Scope34"
-      DstTerminal   1
+      Points        [3750, 1100]
+      Branch {
+        DstComponent  "Scope34"
+        DstTerminal   1
+      }
+      Branch {
+        Points        [3750, 1075]
+        DstComponent  "SOC_out_pu"
+        DstTerminal   1
+      }
     }
     Annotation {
       Name          "<html><body>\n<p>-</p>\n<p> </p></body></html>"
