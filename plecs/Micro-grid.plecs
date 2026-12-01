@@ -68,7 +68,7 @@ Plecs {
 "n = 0.8*sqrt(2/3)*V_LL;\n\nr_load = 100;\n\n\n% ============================="
 "=============\n% Energy Monitoring\n% ======================================="
 "===\n\nK_energy = alpha/3.6e6;\nDelta_t_h = Ts_energy/3600;\nK_avg = 1/Delta_"
-"t_h;"
+"t_h;\neps_P = 0.1"
   InitialState  "1"
   SystemState   ""
   JacobianComputation "2"
@@ -36990,9 +36990,9 @@ Plecs {
         Direction     left
       }
       Schematic {
-        Location      [-1659, 152; -159, 1028]
-        ZoomFactor    1.41305
-        SliderPosition [560, 267]
+        Location      [0, 152; 1500, 1028]
+        ZoomFactor    0.942893
+        SliderPosition [4, 4]
         ShowBrowser   off
         BrowserWidth  100
         Component {
@@ -37252,9 +37252,9 @@ Plecs {
             Direction     left
           }
           Schematic {
-            Location      [-1643, 125; -143, 1001]
+            Location      [-1813, 147; -313, 1023]
             ZoomFactor    1.49863
-            SliderPosition [0, -1]
+            SliderPosition [0, 28]
             ShowBrowser   off
             BrowserWidth  100
             Component {
@@ -37942,7 +37942,7 @@ Plecs {
                 Direction     left
               }
               Schematic {
-                Location      [0, 0; 447, 254]
+                Location      [-1279, 276; -832, 530]
                 ZoomFactor    1
                 SliderPosition [0, 0]
                 ShowBrowser   off
@@ -38030,7 +38030,7 @@ Plecs {
                   Frame         [-10, -10; 10, 10]
                   Parameter {
                     Variable      "Value"
-                    Value         "eps*eps"
+                    Value         "eps_P*eps_P"
                     Show          off
                   }
                   Parameter {
@@ -38187,7 +38187,7 @@ Plecs {
             }
             Component {
               Type          Subsystem
-              Name          "max_dif2"
+              Name          "-max_dif2"
               Show          on
               Position      [200, 170]
               Direction     up
@@ -38212,7 +38212,7 @@ Plecs {
                 Direction     left
               }
               Schematic {
-                Location      [0, 0; 447, 254]
+                Location      [144, 227; 591, 481]
                 ZoomFactor    1
                 SliderPosition [0, 0]
                 ShowBrowser   off
@@ -38232,7 +38232,7 @@ Plecs {
                   }
                   Parameter {
                     Variable      "Inputs"
-                    Value         "++"
+                    Value         "+-"
                     Show          off
                   }
                   Parameter {
@@ -38300,7 +38300,7 @@ Plecs {
                   Frame         [-10, -10; 10, 10]
                   Parameter {
                     Variable      "Value"
-                    Value         "eps*eps"
+                    Value         "eps_P*eps_P"
                     Show          off
                   }
                   Parameter {
@@ -38482,7 +38482,7 @@ Plecs {
                 Direction     left
               }
               Schematic {
-                Location      [0, 0; 447, 254]
+                Location      [-1279, 276; -832, 530]
                 ZoomFactor    1
                 SliderPosition [0, 0]
                 ShowBrowser   off
@@ -38570,7 +38570,7 @@ Plecs {
                   Frame         [-10, -10; 10, 10]
                   Parameter {
                     Variable      "Value"
-                    Value         "eps*eps"
+                    Value         "eps_P*eps_P"
                     Show          off
                   }
                   Parameter {
@@ -38727,7 +38727,7 @@ Plecs {
             }
             Component {
               Type          Subsystem
-              Name          "max_dif4"
+              Name          "-max_dif4"
               Show          on
               Position      [200, 470]
               Direction     up
@@ -38752,7 +38752,7 @@ Plecs {
                 Direction     left
               }
               Schematic {
-                Location      [0, 0; 447, 254]
+                Location      [0, 276; 447, 530]
                 ZoomFactor    1
                 SliderPosition [0, 0]
                 ShowBrowser   off
@@ -38772,7 +38772,7 @@ Plecs {
                   }
                   Parameter {
                     Variable      "Inputs"
-                    Value         "++"
+                    Value         "+-"
                     Show          off
                   }
                   Parameter {
@@ -38840,7 +38840,7 @@ Plecs {
                   Frame         [-10, -10; 10, 10]
                   Parameter {
                     Variable      "Value"
-                    Value         "eps*eps"
+                    Value         "eps_P*eps_P"
                     Show          off
                   }
                   Parameter {
@@ -39007,7 +39007,7 @@ Plecs {
               }
               Branch {
                 Points        [95, 170]
-                DstComponent  "max_dif2"
+                DstComponent  "-max_dif2"
                 DstTerminal   2
               }
             }
@@ -39065,7 +39065,7 @@ Plecs {
               }
               Branch {
                 Points        [95, 470]
-                DstComponent  "max_dif4"
+                DstComponent  "-max_dif4"
                 DstTerminal   2
               }
             }
@@ -39134,7 +39134,7 @@ Plecs {
             }
             Connection {
               Type          Signal
-              SrcComponent  "max_dif4"
+              SrcComponent  "-max_dif4"
               SrcTerminal   1
               DstComponent  "K_energy_5"
               DstTerminal   1
@@ -39148,7 +39148,7 @@ Plecs {
             }
             Connection {
               Type          Signal
-              SrcComponent  "max_dif2"
+              SrcComponent  "-max_dif2"
               SrcTerminal   1
               DstComponent  "K_energy_2"
               DstTerminal   1
