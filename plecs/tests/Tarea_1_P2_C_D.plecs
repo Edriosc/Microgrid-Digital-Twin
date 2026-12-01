@@ -3,10 +3,10 @@ Plecs {
   Version       "5.0"
   CircuitModel  "ContStateSpace"
   StartTime     "0.0"
-  TimeSpan      "30"
+  TimeSpan      "1440"
   Timeout       ""
-  Solver        "auto"
-  MaxStep       "2e-5"
+  Solver        "radau"
+  MaxStep       "2e-2"
   InitStep      "-1"
   FixedStep     "1e-3"
   Refine        "1"
@@ -108,9 +108,9 @@ Plecs {
   InvalidNetlistFunctionEvaluationMsg "1"
   IncompatibleInitialConditionMsg "2"
   Schematic {
-    Location      [-1920, 23; 0, 989]
-    ZoomFactor    1.14436
-    SliderPosition [2737, 836]
+    Location      [0, 23; 1920, 989]
+    ZoomFactor    1.71498
+    SliderPosition [3747, -1]
     ShowBrowser   off
     BrowserWidth  100
     Component {
@@ -20135,7 +20135,7 @@ Plecs {
       LabelPosition north
       Parameter {
         Variable      "Filename"
-        Value         "BESS_final_test"
+        Value         "BESS_UCSD_20180620"
         Show          off
         Evaluate      off
       }
@@ -31242,7 +31242,7 @@ Plecs {
       Type          Scope
       Name          "Scope23"
       Show          on
-      Position      [1105, 1485]
+      Position      [1150, 1500]
       Direction     up
       Flipped       off
       LabelPosition south
@@ -32633,7 +32633,7 @@ Plecs {
       LabelPosition north
       Parameter {
         Variable      "Filename"
-        Value         "PV_final_test"
+        Value         "PV_UCSD_20180620"
         Show          off
         Evaluate      off
       }
@@ -32912,26 +32912,6 @@ Plecs {
       Parameter {
         Variable      "SampleTimeMode"
         Value         "2"
-        Show          off
-      }
-    }
-    Component {
-      Type          Constant
-      Name          "Constant"
-      Show          on
-      Position      [660, 1050]
-      Direction     right
-      Flipped       off
-      LabelPosition south
-      Frame         [-10, -10; 10, 10]
-      Parameter {
-        Variable      "Value"
-        Value         "0"
-        Show          off
-      }
-      Parameter {
-        Variable      "DataType"
-        Value         "10"
         Show          off
       }
     }
@@ -37256,7 +37236,7 @@ Plecs {
 "BAAAAAQAAAAIAAAACPwAAAABAAAAAgAAAAEAAAAOAFQAbwBvAGwAQgBhAHIBAAAAAP////8AAAAAA"
 "AAAAA=="
       SavedViews    "AAAAAgAAAAA="
-      HeaderState   "{\"DefaultSecSize\":0,\"FirstSecSize\":91,\"Labels\":[],"
+      HeaderState   "{\"DefaultSecSize\":0,\"FirstSecSize\":123,\"Labels\":[],"
 "\"VisualIdxs\":[]}"
       PlotPalettes  "AAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
       Axes          "1"
@@ -37371,7 +37351,7 @@ Plecs {
       Type          From
       Name          "From4"
       Show          off
-      Position      [2575, 170]
+      Position      [2560, 170]
       Direction     right
       Flipped       off
       LabelPosition south
@@ -37410,10 +37390,10 @@ Plecs {
       Direction     right
       Flipped       off
       LabelPosition south
-      Frame         [-2, -15; 7, 15]
+      Frame         [-2, -20; 7, 20]
       Parameter {
         Variable      "Width"
-        Value         "3"
+        Value         "4"
         Show          off
       }
     }
@@ -37432,7 +37412,7 @@ Plecs {
       }
       Parameter {
         Variable      "Inputs"
-        Value         "+++"
+        Value         "++++"
         Show          off
       }
       Parameter {
@@ -38837,7 +38817,7 @@ Plecs {
       Type          Scope
       Name          "P_meas_W"
       Show          on
-      Position      [3215, 2190]
+      Position      [3215, 2175]
       Direction     up
       Flipped       off
       LabelPosition south
@@ -40036,17 +40016,17 @@ Plecs {
               SrcTerminal   1
               Points        [115, 150]
               Branch {
-                Points        [115, 80; 115, 85]
+                Points        [115, 85]
                 DstComponent  "lo_minus_u"
                 DstTerminal   3
               }
               Branch {
-                Points        [115, 220; 115, 215]
+                Points        [115, 215]
                 DstComponent  "u_minus_hi"
                 DstTerminal   2
               }
               Branch {
-                Points        [115, 150; 115, 140]
+                Points        [115, 140]
                 DstComponent  "clip"
                 DstTerminal   2
               }
@@ -40518,12 +40498,12 @@ Plecs {
                   SrcTerminal   1
                   Points        [120, 155]
                   Branch {
-                    Points        [120, 70; 120, 75]
+                    Points        [120, 75]
                     DstComponent  "x_over_y"
                     DstTerminal   3
                   }
                   Branch {
-                    Points        [120, 130; 120, 135]
+                    Points        [120, 135]
                     DstComponent  "y_plus_ratio"
                     DstTerminal   3
                   }
@@ -40751,12 +40731,12 @@ Plecs {
                   SrcTerminal   1
                   Points        [120, 155]
                   Branch {
-                    Points        [120, 70; 120, 75]
+                    Points        [120, 75]
                     DstComponent  "x_over_y"
                     DstTerminal   3
                   }
                   Branch {
-                    Points        [120, 130; 120, 135]
+                    Points        [120, 135]
                     DstComponent  "y_plus_ratio"
                     DstTerminal   3
                   }
@@ -40984,12 +40964,12 @@ Plecs {
                   SrcTerminal   1
                   Points        [120, 155]
                   Branch {
-                    Points        [120, 70; 120, 75]
+                    Points        [120, 75]
                     DstComponent  "x_over_y"
                     DstTerminal   3
                   }
                   Branch {
-                    Points        [120, 130; 120, 135]
+                    Points        [120, 135]
                     DstComponent  "y_plus_ratio"
                     DstTerminal   3
                   }
@@ -41217,12 +41197,12 @@ Plecs {
                   SrcTerminal   1
                   Points        [120, 155]
                   Branch {
-                    Points        [120, 70; 120, 75]
+                    Points        [120, 75]
                     DstComponent  "x_over_y"
                     DstTerminal   3
                   }
                   Branch {
-                    Points        [120, 130; 120, 135]
+                    Points        [120, 135]
                     DstComponent  "y_plus_ratio"
                     DstTerminal   3
                   }
@@ -41450,12 +41430,12 @@ Plecs {
                   SrcTerminal   1
                   Points        [120, 155]
                   Branch {
-                    Points        [120, 70; 120, 75]
+                    Points        [120, 75]
                     DstComponent  "x_over_y"
                     DstTerminal   3
                   }
                   Branch {
-                    Points        [120, 130; 120, 135]
+                    Points        [120, 135]
                     DstComponent  "y_plus_ratio"
                     DstTerminal   3
                   }
@@ -41966,17 +41946,17 @@ Plecs {
               SrcTerminal   1
               Points        [115, 150]
               Branch {
-                Points        [115, 80; 115, 85]
+                Points        [115, 85]
                 DstComponent  "lo_minus_u"
                 DstTerminal   3
               }
               Branch {
-                Points        [115, 220; 115, 215]
+                Points        [115, 215]
                 DstComponent  "u_minus_hi"
                 DstTerminal   2
               }
               Branch {
-                Points        [115, 150; 115, 140]
+                Points        [115, 140]
                 DstComponent  "clip"
                 DstTerminal   2
               }
@@ -42053,12 +42033,12 @@ Plecs {
           SrcTerminal   1
           Points        [115, 280]
           Branch {
-            Points        [115, 175; 115, 170]
+            Points        [115, 170]
             DstComponent  "discharge_margin"
             DstTerminal   2
           }
           Branch {
-            Points        [115, 365; 115, 370]
+            Points        [115, 370]
             DstComponent  "charge_margin"
             DstTerminal   3
           }
@@ -42182,7 +42162,7 @@ Plecs {
           SrcTerminal   1
           Points        [985, 250]
           Branch {
-            Points        [1130, 250; 1129, 200]
+            Points        [1130, 250; 1130, 200; 1129, 200]
             DstComponent  "P_adm_W"
             DstTerminal   1
           }
@@ -42826,7 +42806,7 @@ Plecs {
           SrcTerminal   1
           Points        [120, 100]
           Branch {
-            Points        [120, 150; 150, 150]
+            Points        [120, 150]
             DstComponent  "d_square"
             DstTerminal   2
           }
@@ -42847,7 +42827,7 @@ Plecs {
           SrcTerminal   1
           Points        [120, 300]
           Branch {
-            Points        [120, 240; 150, 240]
+            Points        [120, 240]
             DstComponent  "q_square"
             DstTerminal   2
           }
@@ -42980,7 +42960,7 @@ Plecs {
       LabelPosition north
       Parameter {
         Variable      "Filename"
-        Value         "Load_final_test"
+        Value         "Load_UCSD_20180620"
         Show          off
         Evaluate      off
       }
@@ -43282,7 +43262,7 @@ Plecs {
           Type          Signal
           SrcComponent  "Product"
           SrcTerminal   1
-          Points        [130, 135; 125, 135; 125, 155]
+          Points        [130, 135; 125, 135]
           DstComponent  "Sum10"
           DstTerminal   2
         }
@@ -43305,7 +43285,6 @@ Plecs {
           Type          Signal
           SrcComponent  "Math"
           SrcTerminal   1
-          Points        [235, 160; 255, 160]
           DstComponent  "1"
           DstTerminal   1
         }
@@ -43313,7 +43292,7 @@ Plecs {
           Type          Signal
           SrcComponent  "2"
           SrcTerminal   1
-          Points        [45, 210; 55, 210; 55, 210]
+          Points        [55, 210]
           Branch {
             DstComponent  "Product1"
             DstTerminal   2
@@ -43328,7 +43307,7 @@ Plecs {
           Type          Signal
           SrcComponent  "3"
           SrcTerminal   1
-          Points        [45, 105; 65, 105; 65, 105]
+          Points        [65, 105]
           Branch {
             DstComponent  "Product"
             DstTerminal   2
@@ -43540,7 +43519,7 @@ Plecs {
           Type          Signal
           SrcComponent  "Product"
           SrcTerminal   1
-          Points        [130, 135; 125, 135; 125, 155]
+          Points        [130, 135; 125, 135]
           DstComponent  "Sum10"
           DstTerminal   2
         }
@@ -43563,7 +43542,6 @@ Plecs {
           Type          Signal
           SrcComponent  "Math"
           SrcTerminal   1
-          Points        [235, 160; 255, 160]
           DstComponent  "1"
           DstTerminal   1
         }
@@ -43571,7 +43549,7 @@ Plecs {
           Type          Signal
           SrcComponent  "2"
           SrcTerminal   1
-          Points        [45, 210; 55, 210; 55, 210]
+          Points        [55, 210]
           Branch {
             DstComponent  "Product1"
             DstTerminal   2
@@ -43586,7 +43564,7 @@ Plecs {
           Type          Signal
           SrcComponent  "3"
           SrcTerminal   1
-          Points        [45, 105; 65, 105; 65, 105]
+          Points        [65, 105]
           Branch {
             DstComponent  "Product"
             DstTerminal   2
@@ -43725,6 +43703,76 @@ Plecs {
           KeepBaseline  off
           BaselineValue 0
         }
+      }
+    }
+    Component {
+      Type          Goto
+      Name          "Goto6"
+      Show          off
+      Position      [3220, 2140]
+      Direction     right
+      Flipped       off
+      LabelPosition south
+      Parameter {
+        Variable      "Tag"
+        Value         "P_load"
+        Show          off
+      }
+      Parameter {
+        Variable      "Visibility"
+        Value         "2"
+        Show          off
+      }
+      Parameter {
+        Variable      "NoMatchingCounterpartAction"
+        Value         "2"
+        Show          off
+      }
+      Parameter {
+        Variable      "CustomMessage"
+        Value         ""
+        Show          off
+        Evaluate      on
+      }
+      Parameter {
+        Variable      "HighlightLevel"
+        Value         "0"
+        Show          off
+      }
+    }
+    Component {
+      Type          From
+      Name          "From10"
+      Show          off
+      Position      [2570, 205]
+      Direction     right
+      Flipped       off
+      LabelPosition south
+      Parameter {
+        Variable      "Tag"
+        Value         "P_load"
+        Show          off
+      }
+      Parameter {
+        Variable      "Visibility"
+        Value         "2"
+        Show          off
+      }
+      Parameter {
+        Variable      "NoMatchingCounterpartAction"
+        Value         "1"
+        Show          off
+      }
+      Parameter {
+        Variable      "CustomMessage"
+        Value         ""
+        Show          off
+        Evaluate      on
+      }
+      Parameter {
+        Variable      "HighlightLevel"
+        Value         "0"
+        Show          off
       }
     }
     Connection {
@@ -43923,20 +43971,6 @@ Plecs {
     }
     Connection {
       Type          Signal
-      SrcComponent  "abc/dq8"
-      SrcTerminal   1
-      Points        [895, 1090]
-      Branch {
-        DstComponent  "Goto12"
-        DstTerminal   1
-      }
-      Branch {
-        DstComponent  "Scope15"
-        DstTerminal   1
-      }
-    }
-    Connection {
-      Type          Signal
       SrcComponent  "From23"
       SrcTerminal   1
       Points        [2015, 870; 2015, 845]
@@ -44053,13 +44087,6 @@ Plecs {
     }
     Connection {
       Type          Signal
-      SrcComponent  "Gain6"
-      SrcTerminal   2
-      DstComponent  "Scope11"
-      DstTerminal   1
-    }
-    Connection {
-      Type          Signal
       SrcComponent  "Gain1"
       SrcTerminal   2
       Points        [1235, 835]
@@ -44110,21 +44137,6 @@ Plecs {
       SrcTerminal   2
       DstComponent  "Sum3"
       DstTerminal   2
-    }
-    Connection {
-      Type          Signal
-      SrcComponent  "Current reference"
-      SrcTerminal   1
-      Points        [1030, 795]
-      Branch {
-        Points        [1030, 720]
-        DstComponent  "Scope21"
-        DstTerminal   1
-      }
-      Branch {
-        DstComponent  "Sum2"
-        DstTerminal   2
-      }
     }
     Connection {
       Type          Signal
@@ -44683,63 +44695,6 @@ Plecs {
     }
     Connection {
       Type          Signal
-      SrcComponent  "abc/dq6"
-      SrcTerminal   1
-      Points        [1415, 945]
-      Branch {
-        Points        [1415, 835]
-        Branch {
-          DstComponent  "Sum6"
-          DstTerminal   3
-        }
-        Branch {
-          DstComponent  "Goto15"
-          DstTerminal   1
-        }
-      }
-      Branch {
-        DstComponent  "Scope"
-        DstTerminal   1
-      }
-    }
-    Connection {
-      Type          Signal
-      SrcComponent  "abc/dq6"
-      SrcTerminal   2
-      Points        [1455, 995]
-      Branch {
-        Points        [1455, 915]
-        Branch {
-          DstComponent  "Sum7"
-          DstTerminal   3
-        }
-        Branch {
-          DstComponent  "Goto14"
-          DstTerminal   1
-        }
-      }
-      Branch {
-        DstComponent  "Scope1"
-        DstTerminal   1
-      }
-    }
-    Connection {
-      Type          Signal
-      SrcComponent  "CLC1"
-      SrcTerminal   1
-      Points        [1950, 835]
-      Branch {
-        DstComponent  "RRF->3ph2"
-        DstTerminal   1
-      }
-      Branch {
-        Points        [1950, 770]
-        DstComponent  "Scope2"
-        DstTerminal   1
-      }
-    }
-    Connection {
-      Type          Signal
       SrcComponent  "Demux"
       SrcTerminal   2
       Points        [360, 805; 360, 775]
@@ -44767,59 +44722,6 @@ Plecs {
       SrcTerminal   1
       DstComponent  "AC_DC Power Balance"
       DstTerminal   4
-    }
-    Connection {
-      Type          Signal
-      SrcComponent  "AC_DC Power Balance"
-      SrcTerminal   2
-      DstComponent  "P_AC_W"
-      DstTerminal   1
-    }
-    Connection {
-      Type          Signal
-      SrcComponent  "AC_DC Power Balance"
-      SrcTerminal   1
-      Points        [3320, 485]
-      Branch {
-        DstComponent  "Battery"
-        DstTerminal   3
-      }
-      Branch {
-        Points        [3320, 590]
-        DstComponent  "I_DC_A"
-        DstTerminal   1
-      }
-    }
-    Connection {
-      Type          Signal
-      SrcComponent  "Battery"
-      SrcTerminal   1
-      Points        [3655, 465]
-      Branch {
-        Points        [3655, 390]
-        DstComponent  "V_DC_V"
-        DstTerminal   1
-      }
-      Branch {
-        Points        [3655, 680; 3025, 680; 3025, 525]
-        DstComponent  "AC_DC Power Balance"
-        DstTerminal   5
-      }
-    }
-    Connection {
-      Type          Signal
-      SrcComponent  "Battery"
-      SrcTerminal   2
-      Points        [3670, 505]
-      Branch {
-        DstComponent  "SOC Estimator"
-        DstTerminal   2
-      }
-      Branch {
-        Points        [3670, 590]
-        DstComponent  "I_B_A"
-        DstTerminal   1
-      }
     }
     Connection {
       Type          Signal
@@ -45038,20 +44940,6 @@ Plecs {
     }
     Connection {
       Type          Signal
-      SrcComponent  "abc/dq11"
-      SrcTerminal   1
-      Points        [855, 1855]
-      Branch {
-        DstComponent  "Goto21"
-        DstTerminal   1
-      }
-      Branch {
-        DstComponent  "Scope19"
-        DstTerminal   1
-      }
-    }
-    Connection {
-      Type          Signal
       SrcComponent  "From36"
       SrcTerminal   1
       Points        [1975, 1635; 1975, 1610]
@@ -45218,21 +45106,6 @@ Plecs {
       SrcTerminal   2
       DstComponent  "Sum5"
       DstTerminal   2
-    }
-    Connection {
-      Type          Signal
-      SrcComponent  "Current reference1"
-      SrcTerminal   1
-      Points        [1070, 1560]
-      Branch {
-        Points        [1070, 1485]
-        DstComponent  "Scope23"
-        DstTerminal   1
-      }
-      Branch {
-        DstComponent  "Sum4"
-        DstTerminal   2
-      }
     }
     Connection {
       Type          Signal
@@ -45426,63 +45299,6 @@ Plecs {
     }
     Connection {
       Type          Signal
-      SrcComponent  "abc/dq9"
-      SrcTerminal   1
-      Points        [1375, 1710]
-      Branch {
-        Points        [1375, 1600]
-        Branch {
-          DstComponent  "Sum8"
-          DstTerminal   3
-        }
-        Branch {
-          DstComponent  "Goto24"
-          DstTerminal   1
-        }
-      }
-      Branch {
-        DstComponent  "Scope3"
-        DstTerminal   1
-      }
-    }
-    Connection {
-      Type          Signal
-      SrcComponent  "abc/dq9"
-      SrcTerminal   2
-      Points        [1415, 1760]
-      Branch {
-        Points        [1415, 1680]
-        Branch {
-          DstComponent  "Sum9"
-          DstTerminal   3
-        }
-        Branch {
-          DstComponent  "Goto23"
-          DstTerminal   1
-        }
-      }
-      Branch {
-        DstComponent  "Scope4"
-        DstTerminal   1
-      }
-    }
-    Connection {
-      Type          Signal
-      SrcComponent  "CLCPV"
-      SrcTerminal   1
-      Points        [1910, 1600]
-      Branch {
-        DstComponent  "RRF->3ph3"
-        DstTerminal   1
-      }
-      Branch {
-        Points        [1910, 1535]
-        DstComponent  "Scope5"
-        DstTerminal   1
-      }
-    }
-    Connection {
-      Type          Signal
       SrcComponent  "Demux3"
       SrcTerminal   2
       Points        [795, 1590; 795, 1560]
@@ -45634,12 +45450,12 @@ Plecs {
       SrcTerminal   1
       Points        [2600, 65]
       Branch {
-        Points        [2600, 110]
+        Points        [2600, 105]
         DstComponent  "Mux"
         DstTerminal   2
       }
       Branch {
-        Points        [2635, 65; 2635, 30]
+        Points        [2635, 65; 2635, 25]
         DstComponent  "Sum1"
         DstTerminal   2
       }
@@ -45650,11 +45466,12 @@ Plecs {
       SrcTerminal   1
       Points        [2595, 120]
       Branch {
+        Points        [2605, 120; 2605, 115]
         DstComponent  "Mux"
         DstTerminal   3
       }
       Branch {
-        Points        [2595, 40]
+        Points        [2595, 35]
         DstComponent  "Sum1"
         DstTerminal   3
       }
@@ -45665,12 +45482,12 @@ Plecs {
       SrcTerminal   1
       Points        [2600, 170; 2600, 150]
       Branch {
-        Points        [2600, 130]
+        Points        [2600, 125]
         DstComponent  "Mux"
         DstTerminal   4
       }
       Branch {
-        Points        [2640, 150; 2640, 50]
+        Points        [2640, 150; 2640, 45]
         DstComponent  "Sum1"
         DstTerminal   4
       }
@@ -45724,14 +45541,6 @@ Plecs {
       SrcComponent  "From5"
       SrcTerminal   1
       DstComponent  "Split_load_current1"
-      DstTerminal   1
-    }
-    Connection {
-      Type          Signal
-      SrcComponent  "Load PQ Measurement"
-      SrcTerminal   1
-      Points        [3160, 2200; 3160, 2190]
-      DstComponent  "P_meas_W"
       DstTerminal   1
     }
     Connection {
@@ -46055,10 +45864,155 @@ Plecs {
     }
     Connection {
       Type          Signal
-      SrcComponent  "S_meter1"
+      SrcComponent  "abc/dq9"
       SrcTerminal   1
-      DstComponent  "Scope29"
+      Points        [1375, 1600]
+      Branch {
+        DstComponent  "Sum8"
+        DstTerminal   3
+      }
+      Branch {
+        DstComponent  "Goto24"
+        DstTerminal   1
+      }
+    }
+    Connection {
+      Type          Signal
+      SrcComponent  "abc/dq9"
+      SrcTerminal   2
+      Points        [1415, 1680]
+      Branch {
+        DstComponent  "Sum9"
+        DstTerminal   3
+      }
+      Branch {
+        DstComponent  "Goto23"
+        DstTerminal   1
+      }
+    }
+    Connection {
+      Type          Signal
+      SrcComponent  "abc/dq6"
+      SrcTerminal   1
+      Points        [1415, 835]
+      Branch {
+        DstComponent  "Sum6"
+        DstTerminal   3
+      }
+      Branch {
+        DstComponent  "Goto15"
+        DstTerminal   1
+      }
+    }
+    Connection {
+      Type          Signal
+      SrcComponent  "abc/dq6"
+      SrcTerminal   2
+      Points        [1455, 915]
+      Branch {
+        DstComponent  "Sum7"
+        DstTerminal   3
+      }
+      Branch {
+        DstComponent  "Goto14"
+        DstTerminal   1
+      }
+    }
+    Connection {
+      Type          Signal
+      SrcComponent  "Battery"
+      SrcTerminal   1
+      Points        [3655, 465; 3655, 680; 3025, 680; 3025, 525]
+      DstComponent  "AC_DC Power Balance"
+      DstTerminal   5
+    }
+    Connection {
+      Type          Signal
+      SrcComponent  "Battery"
+      SrcTerminal   2
+      DstComponent  "SOC Estimator"
+      DstTerminal   2
+    }
+    Connection {
+      Type          Signal
+      SrcComponent  "AC_DC Power Balance"
+      SrcTerminal   1
+      DstComponent  "Battery"
+      DstTerminal   3
+    }
+    Connection {
+      Type          Signal
+      SrcComponent  "CLC1"
+      SrcTerminal   1
+      DstComponent  "RRF->3ph2"
       DstTerminal   1
+    }
+    Connection {
+      Type          Signal
+      SrcComponent  "Current reference"
+      SrcTerminal   1
+      DstComponent  "Sum2"
+      DstTerminal   2
+    }
+    Connection {
+      Type          Signal
+      SrcComponent  "abc/dq8"
+      SrcTerminal   1
+      Points        [895, 1090]
+      DstComponent  "Goto12"
+      DstTerminal   1
+    }
+    Connection {
+      Type          Signal
+      SrcComponent  "Current reference1"
+      SrcTerminal   1
+      DstComponent  "Sum4"
+      DstTerminal   2
+    }
+    Connection {
+      Type          Signal
+      SrcComponent  "abc/dq11"
+      SrcTerminal   1
+      Points        [855, 1855]
+      DstComponent  "Goto21"
+      DstTerminal   1
+    }
+    Connection {
+      Type          Signal
+      SrcComponent  "CLCPV"
+      SrcTerminal   1
+      DstComponent  "RRF->3ph3"
+      DstTerminal   1
+    }
+    Connection {
+      Type          Signal
+      SrcComponent  "Load PQ Measurement"
+      SrcTerminal   1
+      Points        [3160, 2200; 3160, 2175; 3185, 2175]
+      Branch {
+        DstComponent  "P_meas_W"
+        DstTerminal   1
+      }
+      Branch {
+        Points        [3185, 2140]
+        DstComponent  "Goto6"
+        DstTerminal   1
+      }
+    }
+    Connection {
+      Type          Signal
+      SrcComponent  "From10"
+      SrcTerminal   1
+      Points        [2610, 205; 2610, 180]
+      Branch {
+        DstComponent  "Mux"
+        DstTerminal   5
+      }
+      Branch {
+        Points        [2645, 180; 2645, 55]
+        DstComponent  "Sum1"
+        DstTerminal   5
+      }
     }
     Annotation {
       Name          "<html><body>\n<p>-</p>\n<p> </p></body></html>"
