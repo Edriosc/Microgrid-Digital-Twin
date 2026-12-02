@@ -3,7 +3,8 @@
 Inputs: nominal net-load forecast in kW, measured SOC in pu, peak already
 reached today in kW. AC BESS power is positive for discharge. A single
 continuous convex problem in transformed internal power is solved with
-SciPy SLSQP and analytical derivatives. No automatic fallback on failure.
+SciPy SLSQP and analytical derivatives. Status 8 has audited numerical recovery;
+no substitute control policy on solver failure.
 """
 from __future__ import annotations
 from dataclasses import dataclass
@@ -11,7 +12,7 @@ import math
 import time
 import numpy as np
 import pandas as pd
-from scipy.optimize import Bounds, LinearConstraint, minimize
+from scipy.optimize import Bounds, LinearConstraint, minimize, linprog
 from bess_model import BessModel
 
 
@@ -45,6 +46,8 @@ class MPCResult:
     max_power_roundoff_kw: float
     effective_soc_min: float
     effective_soc_max: float
+    solver_recovery: str = "none"
+    recovery_gap: float | None = None
 
     @property
     def p_ref_kw(self):
@@ -151,19 +154,89 @@ def solve_mpc(net_forecast_kw, soc_pu, historical_peak_kw, weights: MPCWeights,
         return np.column_stack((eye*(ratio*du),np.ones(H)))
 
     x0 = np.r_[np.zeros(H), max(hist, 0., float(np.max(d)))/th]
+    tol = 1e-7  # unchanged feasibility tolerance
+    gap_tol = 1e-6  # dimensionless objective; recovery only
+
+    def constraint_violation(x):
+        if not np.isfinite(x).all():
+            return np.inf
+        cs = np.cumsum(x[:-1])
+        return max(0.,float(np.max(lb-x)),float(np.max(x-ub)),
+                   float(np.max(cmin-cs)),float(np.max(cs-cmax)),
+                   float(np.max(-peak_constraint(x))))
+
+    def recovery_certificate(x):
+        """Numerical primal/dual gap using convex tangent outer relaxation.
+
+        For any feasible y, the objective tangent at x is a lower bound;
+        the tangent of each concave peak constraint is an outer halfspace.
+        Minimize the tangent on this polytope. Use LP dual multipliers and
+        explicitly minimize remaining stationarity residual over finite bounds
+        to obtain a numerical lower bound, not just the LP primal objective.
+        """
+        if constraint_violation(x) > tol:
+            return None
+        g = grad(x)
+        J = peak_jac(x)
+        M = np.vstack((A,-A,-J))
+        rhs = np.r_[np.full(H,cmax),np.full(H,-cmin),peak_constraint(x)-J@x]
+        # No optimum needs z above max(hist, max(d)+P, 0): reduce z alone.
+        finite_ub = ub.copy()
+        finite_ub[-1] = max(hist,0.,float(np.max(d))+P)/th
+        if np.any(x > finite_ub+tol):
+            return None
+        lp = linprog(g,A_ub=M,b_ub=rhs,bounds=list(zip(lb,finite_ub)),method='highs')
+        if not lp.success:
+            return None
+        dual = np.minimum(np.asarray(lp.ineqlin.marginals),0.)
+        residual = g-M.T@dual
+        lower_tangent = float(rhs@dual + np.minimum(residual*lb,residual*finite_ub).sum())
+        gap = float(g@x-lower_tangent)
+        if not math.isfinite(gap) or gap < -tol or gap > gap_tol:
+            return None
+        return max(0.,gap)
+
+    def alternative_peak(x):
+        # Exact equivalent: w >= g(max(d-z,-P)). When d-z<-P, the
+        # inequality is redundant under the existing AC power lower bound.
+        q = np.maximum(d-th*x[-1],-P)
+        return x[:-1]-_g(q,a)/P
+
+    def alternative_jac(x):
+        q = d-th*x[-1]
+        dz = np.where(q>-P,(th/P)*(1+2*a*q),0.)
+        return np.column_stack((eye,dz))
+
+    def attempt(fun,jac,tolerance):
+        return minimize(obj,x0,jac=grad,method='SLSQP',bounds=Bounds(lb,ub),
+                        constraints=[linear,{'type':'ineq','fun':fun,'jac':jac}],
+                        options={'ftol':tolerance,'maxiter':maxiter})
+
     t0 = time.perf_counter()
-    opt = minimize(obj,x0,jac=grad,method='SLSQP',bounds=Bounds(lb,ub),
-                   constraints=[linear,{'type':'ineq','fun':peak_constraint,'jac':peak_jac}],
-                   options={'ftol':ftol,'maxiter':maxiter})
-    runtime = time.perf_counter()-t0
-    if not opt.success or not np.isfinite(opt.x).all():
+    opt = attempt(peak_constraint,peak_jac,ftol)
+    iterations = int(opt.nit)
+    recovery, gap = 'none', None
+    message = str(opt.message)
+    if not opt.success and opt.status == 8:
+        gap = recovery_certificate(opt.x)
+        if gap is not None:
+            recovery = 'status8_certified'
+        else:
+            retry = attempt(alternative_peak,alternative_jac,max(ftol,1e-8))
+            iterations += int(retry.nit)
+            message += '; equivalent peak retry: '+str(retry.message)
+            if retry.success or retry.status == 8:
+                gap = recovery_certificate(retry.x)
+            if gap is not None:
+                opt = retry
+                recovery = 'equivalent_peak_certified'
+        if gap is None:
+            raise MPCError(f'SLSQP recovery failed (no feasible near-optimal certificate): {message}')
+    elif not opt.success:
         raise MPCError(f'SLSQP failed: {opt.message}')
+    runtime = time.perf_counter()-t0
     x = opt.x
-    cs = np.cumsum(x[:-1])
-    violation = max(0.,float(np.max(lb-x)),float(np.max(x-ub)),
-                    float(np.max(cmin-cs)),float(np.max(cs-cmax)),
-                    float(np.max(-peak_constraint(x))))
-    tol = 1e-7
+    violation = constraint_violation(x)
     if violation > tol:
         raise MPCError(f'Normalized constraint violation {violation:.3g}')
     # Only numerical roundoff at AC bounds is corrected, recorded explicitly.
@@ -191,4 +264,4 @@ def solve_mpc(net_forecast_kw, soc_pu, historical_peak_kw, weights: MPCWeights,
     for arr in (u,w,soc,pcc): arr.setflags(write=False)
     return MPCResult(u,w,soc,pcc,peak,cost,pterm,eterm,rterm,
                      float(dt*a*np.sum(u*u)),float(dt*np.sum(np.abs(u))),
-                     runtime,int(opt.nit),str(opt.message),violation,adjustment,smin,smax)
+                     runtime,iterations,message,violation,adjustment,smin,smax,recovery,gap)
