@@ -1,0 +1,35 @@
+{
+  "source_case": "C:\\Users\\eduar\\Documents\\Repositorios\\Migrogrid-Digital-Twin\\results\\experiments\\causal01\\generated\\2018-01-15",
+  "model_path": "C:\\Users\\eduar\\Documents\\Repositorios\\Migrogrid-Digital-Twin\\results\\experiments\\causal01\\plant\\Micro-grid.plecs",
+  "date": "2018-01-15",
+  "split": "validation",
+  "steps": 4,
+  "case_intervals": 96,
+  "duration_sim_s": 60.0,
+  "duration_energy_h": 1.0,
+  "policy": "zero",
+  "p_ref_kw": 0.0,
+  "q_ref_var": 0,
+  "threshold_kw": null,
+  "reference_energy": "C:\\Users\\eduar\\Documents\\Repositorios\\Migrogrid-Digital-Twin\\results\\experiments\\auto05_smoke\\daily_energy.csv",
+  "reference_sha256": "e2be112a058a6d08ee7e1b7d0b3abd1f004697b6250538e82045f6495048db4f",
+  "solver": {
+    "Solver": "radau",
+    "AbsTol": 0.0001,
+    "RelTol": 1e-05,
+    "MaxStep": 0.02,
+    "Timeout": 120.0
+  },
+  "rpc_url": "http://localhost:1080",
+  "git": {
+    "commit": "b87118a284ba28721f7eb1e684b418ee68160adc",
+    "branch": "feature/tertiary-control",
+    "tracked_changes": "M plecs/Micro-grid.plecs\n M plecs/energy_monitoring.csv\n M src/plecs_interface.py",
+    "module_sha256": {
+      "experiments.py": "ed5a645ad31f209c369a115bbe08b126c01f536bee84ce63e5f42d9d467037b9",
+      "plecs_interface.py": "550621900aa046944e53b9cf9fcbce05457aac3d800945ef1b7b7d2e1e9e9c0e",
+      "plecs_profiles.py": "047f390c7d102c2d3964ac56b75b95292619948d947993358da9e8f694f1deae",
+      "energy_metrics.py": "30ea8ea20d53969ea125de650a342f6b9092564d20f3333da8cb1d27eb6e4f1f"
+    }
+  }
+}
