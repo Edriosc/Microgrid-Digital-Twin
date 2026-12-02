@@ -4,9 +4,10 @@
 
 Proyecto de investigación del curso Control Avanzado de Micro-Redes, Universidad de Chile.
 
-**Estado al 1 de diciembre de 2026:** integración básica Python–PLECS validada localmente (RPC-01 a RPC-07), incluyendo 24 h segmentadas sin despacho y transitorios con BESS activo. Siguiente etapa: automatización de perfiles y registros, contrato causal de mediciones y control terciario. Los controladores definitivos, gemelo digital y supervisor aún no están implementados.
+**Estado al 2 de diciembre de 2026:** planta eléctrica, integración RPC, automatización de experimentos, contrato causal, modelo energético del BESS y controlador reactivo implementados. Selección reactiva validada históricamente (2015–2018); validación diaria activa en PLECS (CTRL-03) en ejecución al último reporte. FORECAST-01 está entregado localmente y pendiente de evaluación histórica. MPC, gemelo digital y supervisor aún no implementados.
 
-**Reproducibilidad:** la planta con 20 canales RPC y las pruebas hasta RPC-06b están publicadas en la rama de integración. Los archivos locales `src/plecs_interface.py`, `test_plecs_interface.py`, `test_plecs_daily.py` y la evidencia RPC-07 deben incorporarse mediante commit del mantenedor; no estaban disponibles en las rutas verificadas de GitHub al actualizar este README. El contexto técnico ampliado se entrega por separado como Markdown local.
+**Rama de trabajo:** `feature/tertiary-control`. Los módulos hasta CTRL-02 se verificaron en GitHub; los archivos FORECAST-01 todavía no figuran en la rama remota. La evidencia local y la publicada no necesariamente coinciden. El contexto ampliado de continuidad se conserva fuera de GitHub.
+
 
 ## 1. Objetivo y alcance
 
@@ -59,7 +60,8 @@ Microrred AC trifásica equilibrada de una barra, conectada permanentemente a un
 | Demanda máxima del dataset | 130,70 kW |
 | BESS | ±50 kW / 100 kWh |
 | Potencia aparente nominal BESS | 60 kVA |
-| SOC inicial / mínimo / máximo | 60 % / 20 % / 90 % |
+| SOC inicial / mínimo / máximo físicos | 60 % / 20 % / 90 % |
+| SOC operativo del modelo energético | 20,1 % – 89,9 % |
 | Factor de potencia de la carga | 0,95 inductivo (supuesto) |
 | Resistencia paralela por fase de carga PQ | 100 Ω (solución adoptada en las pruebas) |
 | Factor de compresión temporal | 60 |
@@ -95,22 +97,55 @@ El EDA genera `results/eda/clean_15min.csv` y archivos de auditoría; el dimensi
 
 ## 5. Estado actual y evidencia
 
-| Funcionalidad | Estado |
+| Etapa | Estado |
 |---|---|
-| EDA UCSD, sizing y diseño eléctrico | Implementados; disponibles en GitHub. |
+| EDA, sizing y diseño eléctrico | Implementados. |
 | Planta AC, FV, carga PQ, BESS y control local | Implementados; planta canónica `plecs/Micro-grid.plecs`. |
-| Energy Monitoring | Validado con reposo y carga/descarga; 13 canales energéticos. |
-| RPC nativo de PLECS Standalone 5.0 | Validado en localhost:1080; 20 canales de salida y referencia externa. |
-| Solver y preservación de estados | Validados para condiciones ensayadas; configuración operacional explícita. |
-| Interfaz reutilizable reset/step/close | Implementada y aprobada localmente; pendiente publicar código y resultados finales. |
-| Caso base diario | RPC-07 aprobado localmente: 96 pasos y 95 restauraciones. |
-| Automatización de perfiles y métricas | Parcial: EDA y pruebas específicas existentes; generalización pendiente. |
-| Contrato causal y mediciones actuales | Pendientes: P_PCC, P_FV, P_load y decisión inicial. |
-| Control reactivo | Prototipo de sizing existente; política definitiva pendiente. |
-| Pronósticos, MPC, gemelo y supervisor | Pendientes. |
-| Evaluación comparativa | Pendiente, incluido día completo con despacho activo. |
+| Energy Monitoring y RPC-01–07 | Validados en condiciones ensayadas, incluido día sin despacho. |
+| AUTO-01–05 | Automatización de perfiles, métricas, manifiestos y ejecutor aprobada. |
+| CAUSAL-01–05 | 23 canales RPC, contrato causal, primera acción cero y pruebas de perturbación aprobados. |
+| BESS-01–04 | Caracterización, protecciones, validación independiente y trayectorias cortas aprobadas. |
+| BESS-05 | Integración cuadrática aprobada en carga/descarga cerca de límites; falta confirmar salida completa de 29 tests de regresión. |
+| CTRL-01 | Retardo de un intervalo aceptado como limitación metodológica. Migración FMI/TCP y refactoring multirrate: trabajo futuro. |
+| CTRL-02 | Control reactivo `pv_only`, umbral 80 kW, seleccionado con train y validado en 2018. |
+| CTRL-03 | Cuatro ensayos diarios PLECS iniciados; resultados completos pendientes. |
+| FORECAST-01 | Tres modelos causales entregados localmente; pruebas sintéticas del desarrollo realizadas, ejecución del mantenedor pendiente. |
+| FORECAST-02–04 | Selección/mejora, errores y perturbación: pendientes. |
+| MPC, gemelo digital, supervisor y campaña | Pendientes. |
 
-### Pruebas de integración
+### Modelo energético del BESS
+
+Con P en kW positivo para descarga, E_nom = 100 kWh y Δt = 0,25 h:
+
+`SOC[k+1] = SOC[k] - Δt/E_nom × (P[k] + a P[k]^2)`, con `a = 0.0006098708061170931 kW^-1`.
+
+Coeficiente ajustado con ±10/25/50 kW, validado sin reajuste con ±5/20/40 kW: RMSE 1,424 Wh, máximo 2,478 Wh por intervalo, frente a RMSE 195,366 Wh con eficiencia constante de 95 %. Cuatro trayectorias cortas (15 intervalos en total): máximo error a un paso con potencia medida 0,438 Wh; máximo acumulado con referencia 1,126 Wh. No extrapolar a todos los días ni interpretar las restricciones nominales como garantías físicas.
+
+`bess_model.py` calcula pérdidas, SOC y límites energéticos sin saturar artificialmente la predicción. BESS-05b verificó reducción anticipada de consignas y SOC final 0,200999915 / 0,898999989 en descarga/carga. Las protecciones PLECS siguen siendo independientes; se comprobaron límites en muestras, no continuamente.
+
+### Selección del reactivo (CTRL-02)
+
+Modelo energético ideal con retardo de un intervalo, SOC inicial 0,60 en cada jornada, sin SOC terminal obligatorio. Se evaluaron 14 combinaciones de umbrales 40–100 kW en incrementos de 10 kW y modos pv_only/grid_headroom, más baseline. Selección con 2015–2017, confirmada en 2018 sin consultar 2019.
+
+| Indicador | Train 2015–2017 | Validation 2018 |
+|---|---:|---:|
+| Días completos | 1093 | 365 |
+| P95 diario baseline [kW] | 100,6558 | 99,938 |
+| P95 diario reactivo [kW] | 92,5126 | 93,125 |
+| Reducción P95 | 8,09 % | 6,82 % |
+| Peak máximo baseline/reactivo [kW] | 125,296 / 125,296 | 113,858 / 113,858 |
+| Reducción media de peak [kW] | 1,3405 | 1,2675 |
+| Throughput diario [kWh] | 10,1398 | 11,2443 |
+| SOC terminal medio [pu] | 0,564034 | 0,565399 |
+| Días con reducción / sin cambio / aumento | 305 / 788 / 0 | 110 / 255 / 0 |
+
+Se fija pv_only con umbral 80 kW. No garantiza peak <=80 kW ni recarga exclusivamente FV ante cambios de perfil. No interpretar descarga de energía inicial como ahorro sostenible. Sin restricción terminal, reportar balance y déficit terminal; acordar tratamiento comparable antes de campaña final.
+
+### CTRL-03: validación cruzada diaria (en curso)
+
+Días preseleccionados en 2018 por reducción positiva mediana (2018-02-01) y máximo peak baseline (2018-12-05). Valores del simulador energético: 101,056 → 97,480 kW y 113,858 → 113,858 kW; SOC reactivo final 0,201 en ambos. Ejecutar baseline y reactivo para cada fecha, guardar en `results/ctrl03/<fecha>/{baseline,reactive}/`. Comparar trayectorias, decisiones, SOC, energías y peak con Python. No reportar aprobación eléctrica hasta recibir y comprobar los cuatro resultados.
+
+### Pruebas de integración### Pruebas de integración
 
 | Prueba | Resultado |
 |---|---|
@@ -156,79 +191,97 @@ Energy Monitoring separa potencias por signo mediante f±(P) = (±P + sqrt(P² +
 
 ## 6. Interfaz y causalidad
 
-PLECS expone cinco puertos energéticos (anchos 6, 4, 1, 1, 1) y cinco eléctricos (anchos 3, 1, 1, 1, 1): 20 canales escalares. Orden: E_import, E_export, E_PV, E_discharge, E_charge, E_load (kWh); P_PCC_avg, P_PV_avg, P_BESS_avg, P_load_avg, P_peak (kW); E_residual (kWh); SOC (pu); Va/Vb/Vc (V); i_d/i_q (A); P_BESS (W); Vdc (V). El tiempo se devuelve por separado.
+Contrato RPC vigente: 23 canales escalares (Time separado). Primeros 20: E_import, E_export, E_PV, E_discharge, E_charge, E_load [kWh]; P_PCC_avg, P_PV_avg, P_BESS_avg, P_load_avg, P_peak [kW]; E_residual [kWh]; SOC [pu]; Va/Vb/Vc [V]; I_BESS_d/q [A]; P_BESS_W [W]; V_DC_BESS_V [V]. Se añadieron al final P_PCC_meas_W (From P3), P_PV_meas_W (P5), P_load_meas_W (P_load), índices 20–22 (Outports 11–13). No modificar el orden.
 
-El cliente local `PlecsInterface` usa XML-RPC, `ModelVars` con P_BESS_ref_W y Q_BESS_ref_var=0, `SystemState` e `InitialSystemState`. `step(p_ref_kw)` avanza 15 s, verifica tiempos, dimensiones, finitud, continuidad de energías/SOC y promedios, y devuelve un StepResult. `reset()` descarta el estado sin ejecutar PLECS; observation es None antes del primer paso. No reintentar automáticamente una simulación fallida.
+`PlecsInterface` usa XML-RPC, ModelVars P_BESS_ref_W y Q_BESS_ref_var=0, SystemState e InitialSystemState. `step(p_ref_kw)` avanza 15 s simulados y devuelve StepResult; verifica tiempos, dimensiones, finitud, continuidad de energía/SOC y coherencia de promedios. `reset()` no simula; observation=None antes del primer paso. No reintentar automáticamente llamadas fallidas.
 
-En el instante k se decide u[k] usando exclusivamente observaciones disponibles y pronósticos emitidos hasta ese instante; después se simula el intervalo y se recibe y[k+1]. Los promedios son retrospectivos; la muestra inicial no es un intervalo. Pendiente: añadir P_PCC, P_FV y P_load actuales (tags P3, P5, P_load), definir qué lado del evento de frontera se observa y resolver la inicialización sin acceso al futuro. No confundir potencia instantánea con promedio de 15 minutos. Cambiar el contrato de canales y actualizar pruebas coordinadamente.
+La simulación RPC es bloqueante. CAUSAL-02 comprobó que la observación de frontera es anterior al cambio ZOH del perfil; CAUSAL-03 comprobó que las decisiones coinciden con historial idéntico y divergen al adquirir observaciones distintas. CAUSAL-04/05 evidenciaron violación transitoria del umbral y recarga desde red por retardo. El reactivo utiliza P_load−P_PV medidos en la frontera anterior y SOC al decidir; primera acción cero si no existe observación. No hay acceso a mediciones intermedias durante step().
 
-## 7. Hoja de ruta y lugar de implementación
+**Decisión del 2 de diciembre:** conservar RPC, período de 15 min energéticos para medición/control y retardo de un intervalo. No implementar ventana de observación, interpolación de perfiles, multirrate ni traslado del reactivo a PLECS. FMI, DLL/TCP y desacoplamiento de períodos quedan como mejoras futuras. El retardo puede perjudicar al reactivo frente al MPC; comparar con mismo calendario e información causal, no atribuir toda mejora exclusivamente al método predictivo.
 
-Las rutas nuevas son propuestas. Priorizar reproducibilidad y avanzar por pruebas pequeñas antes de ejecutar días completos.
+## 7. Ejecución y pronósticos
 
-| Orden | Funcionalidad | Dónde | Entregable |
-|---:|---|---|---|
-| 0 | Consolidar evidencia RPC | Git + Python | Publicar los scripts locales y resultados RPC-07; conservar el baseline histórico. |
-| 1 | Automatizar perfiles y análisis de registros | `src/plecs_profiles.py`, `src/energy_metrics.py` | Selector de fecha, exportación W/var y tiempo simulado, manifiesto/timestamps, manejo DST y huecos; métricas y regresión automatizadas. |
-| 2 | Contrato de mediciones causales | PLECS + `src/plecs_interface.py` | Mediciones presentes, semántica de frontera e inicialización; prueba sin fuga de futuro. |
-| 3 | Control reactivo | `src/reactive_control.py` | Umbral, recarga, límites y condición terminal; reusar sizing, probar lazo cerrado. |
-| 4 | Pronósticos causales de carga y FV | `src/forecasting.py` | Persistencia estacional como primer baseline, AR/ARX opcionales si se justifica; evaluar errores por horizonte en 2018. No requiere ML avanzado. |
-| 5 | MPC continuo | `src/mpc.py` | Optimización de horizonte móvil, aplicar primera acción; límites, eficiencia y SOC terminal. |
-| 6 | Gemelo digital energético | `src/digital_twin.py` | Modelo independiente completo, sincronización y validación frente a PLECS bajo acciones comunes. |
-| 7 | Perturbaciones de pronóstico | `src/forecast_uncertainty.py` | Trayectoria perturbada reproducible, calibrada con 2018, sin futuro real ni acceso perfecto del MPC virtual a la trayectoria. |
-| 8 | Supervisor | `src/supervisor.py` | Rollouts causales de ambas políticas, métricas, selección de una acción candidata, desempate/histéresis si se justifica. |
-| 9 | Integración y campaña | `src/experiments.py`, notebooks, results | Caso base/reactivo/MPC/supervisor; validación activa diaria, comparación justa y sensibilidad. |
+Desde la raíz, con PLECS Standalone y servidor RPC localhost:1080 activo para experimentos eléctricos:
 
-Automatizar perfiles y registros es la primera implementación nueva porque evita repetir exportaciones y análisis manuales para cada día. Los pronósticos se implementan antes del MPC; las perturbaciones antes del supervisor. Se puede avanzar en paralelo únicamente si los contratos de datos están fijados.
+```bash
+python src/experiments.py --date 2018-02-01 --policy fixed --p-ref-kw 0 --threshold-kw 80 --out results/ctrl03/2018-02-01/baseline
+python src/experiments.py --date 2018-02-01 --policy reactive --energy-model quadratic --threshold-kw 80 --charge-mode pv_only --out results/ctrl03/2018-02-01/reactive
+```
 
-### Responsabilidades permanentes
+Repetir con 2018-12-05. No relanzar sobre salidas existentes; las ejecuciones ya iniciadas deben finalizar y revisarse. `--steps N` permite pruebas cortas; sin él se ejecuta el día completo. Mantener un único experimento RPC activo. Los casos generados contienen manifiesto, modelo y perfiles; registros Python preservan todos los pasos. El To File de PLECS puede sobrescribir sus salidas por segmento.
 
-PLECS: planta eléctrica, control local, límites físicos, aplicación de consignas, mediciones y referencia de validación. Python: ingeniería de datos, cliente RPC, pronósticos, controladores, gemelo, supervisor, ejecución, registro y análisis. Para E en kWh y P en W: E = alpha/(3,6e6) × integral(P dt_sim). El peak es el máximo de potencias medias importadas de 15 minutos.
+Evaluación energética sin PLECS:
 
-## 8. Decisiones metodológicas y evaluación
+```bash
+python -m unittest discover -s src/tests -p test_reactive_screening.py -v
+python src/reactive_screening.py --split train --out results/reactive_screening/train
+python src/reactive_screening.py --split validation --out results/reactive_screening/validation
+```
 
-- Umbral y recarga reactivos: seleccionar con train/validation, no a partir de test ni de un solo día.
-- Pronósticos: baseline estacional causal; AR/ARX opcional, sin obligación de entrenar redes neuronales. Separar pronóstico nominal y perturbación calibrada.
-- MPC: objetivo, horizonte (12 h / 48 pasos solo propuesta), eficiencias, carga/descarga simultánea y SOC terminal, restricciones y solver aún abiertos.
-- Gemelo: balance energético completo, pérdidas sin doble conteo, parámetros validados con datos de planta. No usar futuro real ni futuro perturbado como pronóstico perfecto del MPC virtual.
-- Supervisor: horizonte, criterio, desempate, cambios frecuentes y tratamiento de factibilidad. Simular políticas realimentadas, no mantener congelada su primera acción.
-- Evaluar cuatro estrategias con igual perfil real, condiciones iniciales, límites y oportunidades de recarga. SOC terminal comparable o ajuste energético explícito. Métricas: peak, exceso sobre umbral, importación/exportación, throughput, SOC, violaciones, errores de forecast y emulación por separado, coste computacional y cambios de política.
-- Reservar 2019 para prueba final. Seleccionar días y parámetros en 2015–2018; gestionar días de 92/96/100 intervalos y faltantes. No afirmar que el supervisor mejora hasta demostrarlo.
-- Pendiente: operación activa de 24 h, cobertura de SOC/potencia, revisión de arranque y anti-windup si procede; no confundir pruebas funcionales con demostración formal de estabilidad.
+Ya ejecutadas localmente; conservar resultados. Para repetir usar nuevas rutas. Las pruebas pendientes de confirmación BESS-05a son test_reactive_quadratic.py, test_reactive_control.py, test_experiments.py y test_bess_model.py (29 en total según entrega).
+
+### FORECAST-01 (archivos entregados, aún no publicados)
+
+`src/forecasting.py` y `src/forecast_evaluation.py` implementan persistencia, persistencia diaria (lag exacto 24 h UTC) y perfil promedio laboral/fin de semana por cuarto de hora local. Ajuste congelado con 2015–2017; evaluación rolling-origin en 2018, horizontes/lead 1,4,12,24,48,96 intervalos. Se pronostica carga, FV y neta; MAE, RMSE, sesgo y métricas condicionadas (neta real >=80 kW, FV real >0). Faltantes en rezagos: respaldo de perfil histórico sin interpolación. Los ejemplos de dos días son emisiones a medianoche con real posterior solo para diagnóstico; no implican que el pronóstico operacional sea diario.
+
+**Operación prevista:** pronóstico intradiario actualizado cada 15 min y horizonte móvil, recalcular al recibir mediciones; el intervalo de resolución y el horizonte son conceptos distintos. En issue=t se conoce únicamente historia de intervalos terminados hasta t; el primer objetivo es [t,t+15 min). No suministrar valores reales futuros. El pronóstico histórico se puede emitir repetidamente pero no se adapta a desviaciones actuales. Adaptación intradiaria/híbrida se decidirá con métricas; horizonte MPC aún no seleccionado.
+
+Una vez incorporado el ZIP FORECAST01_causal_baselines.zip:
+
+```bash
+python -m unittest discover -s src/tests -p test_forecasting.py -v
+python src/forecast_evaluation.py --out results/forecast/validation
+```
+
+Salidas: forecast_metrics.csv, historical_profile.csv, example_forecasts.csv, forecast_report.json. No necesita PLECS. Falta adaptador de historia de mediciones PLECS y política de inicialización (historia anterior al día disponible causalmente o respaldo explícito). No confundir ejemplos diagnósticos con entradas del controlador.
+
+## 8. Hoja de ruta pendiente
+
+| Etapa | Dónde | Entregable |
+|---|---|---|
+| CTRL-03 | results/ctrl03/ | Completar y comparar cuatro jornadas PLECS vs modelo energético. |
+| FORECAST-01 | src/forecasting.py, src/forecast_evaluation.py | Ejecutar pruebas locales y evaluación real 2018; analizar métricas. |
+| FORECAST-02 | src/forecasting.py | Selección por horizonte y variable; evaluar predictor híbrido con corrección causal si se justifica. |
+| FORECAST-03/04 | src/forecast_uncertainty.py (propuesto) | Caracterizar errores, sesgo/correlación y construir una trayectoria virtual perturbada reproducible, sin futuro real. |
+| MPC | src/mpc.py (propuesto) | Formular optimización continua, horizonte móvil, peak acumulado, límites, pérdidas, SOC terminal y solver; aplicar primera acción. |
+| DT | src/digital_twin.py (propuesto) | Modelo energético independiente de microrred completa; sincronización, validación, rollouts causales. |
+| SUP | src/supervisor.py (propuesto) | Selección de una de dos consignas candidatas con métricas prospectivas, no reoptimizar. |
+| EXP | src/experiments.py, results/, notebooks/ | Comparación de baseline, reactivo, MPC y supervisor; prueba final 2019 y análisis de sensibilidad. |
+
+El modelo cuadrático validado es una dinámica nominal; imponer su igualdad directamente en una optimización puede ser no convexo. Justificar formulación continua, aproximación o solver antes de implementarlo. No introducir MILP ni pesos arbitrarios por defecto. Mantener igual información causal, recursos, condiciones iniciales y tratamiento terminal entre políticas. Reportar peak, exceso, import/export, throughput, pérdidas, SOC, violaciones, errores de pronóstico y emulación, coste computacional y cambios de estrategia. No afirmar superioridad del supervisor antes de demostrarla. El gemelo recibe una trayectoria perturbada, no múltiples escenarios por defecto; el MPC virtual no debe conocer perfectamente su realización futura.
 
 ## 9. Estructura y flujo Git
 
 ```text
-data/                       # Datos UCSD originales
-docs/                       # EDA y diseño eléctrico
-notebooks/                   # EDA
+data/                        # Datos UCSD
+docs/                        # EDA y diseño eléctrico
+notebooks/
 plecs/
-  Micro-grid.plecs           # Planta canónica con 20 canales RPC
-  Load_UCSD_20180620.csv
+  Micro-grid.plecs           # Planta canónica; 23 canales RPC
+  Load_UCSD_20180620.csv    # Nombres de archivo históricos
   PV_UCSD_20180620.csv
-  BESS_UCSD_20180620.csv    # Entrada histórica de referencia, no fuente RPC
-  energy_monitoring.csv     # Salida mutable; no baseline inmutable
-  tests/RPC_State_Test.plecs
+  BESS_UCSD_20180620.csv     # Respaldo histórico, no fuente RPC
+  energy_monitoring.csv      # Salida mutable, no baseline inmutable
 src/
   eda_clean.py
   bess_sizing.py
   electrical_design.py
-  tests/                    # Pruebas RPC publicadas hasta convergencia
-  plecs_interface.py        # Implementado localmente; pendiente de publicar
-  test_plecs_interface.py   # Local; ruta por consolidar
-  test_plecs_daily.py       # Local; ruta por consolidar
-results/
-  rpc_convergence/           # Publicado
-  rpc_interface/             # Resultados locales; pendiente publicar evidencia
+  plecs_profiles.py
+  energy_metrics.py
+  plecs_interface.py
+  experiments.py
+  control_contract.py
+  bess_model.py
+  reactive_control.py
+  reactive_screening.py
+  forecasting.py             # Entregado localmente, pendiente publicar
+  forecast_evaluation.py     # Entregado localmente, pendiente publicar
+  tests/
+results/                     # Evidencia de pruebas y campañas
 requirements.txt
 README.md
 ```
 
-Los tests movidos a `src/tests/` requieren revisar imports y resolución de rutas si se trasladan allí los nuevos scripts; no dar por validado ese traslado. El documento ampliado de continuidad se conserva fuera de GitHub por decisión del mantenedor.
+Rama activa `feature/tertiary-control`; `feature/plecs-rpc` y `feature/energy-integration` conservan hitos previos. No fusionar ni reescribir main sin revisar divergencias. No subir el documento privado de contexto. Esta actualización modifica únicamente README.
 
-- `feature/plecs-rpc`: integración RPC, base de la próxima fase.
-- `feature/tertiary-control`: rama de continuación basada en la rama RPC actualizada.
-- `main`: divergió de la rama RPC; no se fusiona ni reescribe sin revisar las diferencias y autorización.
-- `feature/energy-integration`: etapa histórica de integración energética.
-
-**Próximo paso:** incorporar los archivos RPC locales y su evidencia en la rama de continuación, automatizar perfiles y métricas, completar el contrato causal y probar el controlador reactivo. No repetir las pruebas ya aprobadas salvo regresión por cambios.
+**Próximo paso:** ejecutar FORECAST-01 y revisar métricas, en paralelo con CTRL-03. Conservar 2019 reservado. No repetir etapas aprobadas salvo una regresión justificada.
