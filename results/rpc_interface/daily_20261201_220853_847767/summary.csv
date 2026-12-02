@@ -1,0 +1,2 @@
+rpc_total_s,wall_total_s,rpc_mean_s,rpc_max_s,avg_power_error_kW,peak_error_kW,balance_formula_error_kWh,max_residual_kWh,approved,historical_regression,soc_limits_at_samples,initial_soc,initial_energy,nonnegative_monotonic_energies,average_power,peak,energy_balance_formula,energy_balance_residual
+1255.2007462000001,1255.276616199997,13.075007772916669,19.464472200001183,3.197442310920451e-13,0.0,0.0,8.253664418589324e-11,True,True,True,True,True,True,True,True,True,True
