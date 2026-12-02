@@ -1,0 +1,38 @@
+{
+  "source_case": "C:\\Users\\eduar\\Documents\\Repositorios\\Migrogrid-Digital-Twin\\results\\bess_characterization\\soc_min\\generated\\2018-01-15",
+  "model_path": "C:\\Users\\eduar\\Documents\\Repositorios\\Migrogrid-Digital-Twin\\results\\bess_characterization\\soc_min\\plant\\Micro-grid.plecs",
+  "date": "2018-01-15",
+  "split": "validation",
+  "steps": 5,
+  "case_intervals": 96,
+  "duration_sim_s": 75.0,
+  "duration_energy_h": 1.25,
+  "policy": "constant",
+  "reactive_config": null,
+  "p_ref_kw": 50.0,
+  "q_ref_var": 0,
+  "threshold_kw": null,
+  "reference_energy": null,
+  "reference_sha256": null,
+  "solver": {
+    "Solver": "radau",
+    "AbsTol": 0.0001,
+    "RelTol": 1e-05,
+    "MaxStep": 0.02,
+    "Timeout": 120.0
+  },
+  "rpc_url": "http://localhost:1080",
+  "git": {
+    "commit": "4a31deb287152d4e1d49cd96e94297e984fd8e33",
+    "branch": "feature/tertiary-control",
+    "tracked_changes": "",
+    "module_sha256": {
+      "experiments.py": "0d3e65809ac1a2642dd6a88b2611cc2c071eca17ca90da5445a8d8019f02c487",
+      "plecs_interface.py": "550621900aa046944e53b9cf9fcbce05457aac3d800945ef1b7b7d2e1e9e9c0e",
+      "plecs_profiles.py": "047f390c7d102c2d3964ac56b75b95292619948d947993358da9e8f694f1deae",
+      "energy_metrics.py": "30ea8ea20d53969ea125de650a342f6b9092564d20f3333da8cb1d27eb6e4f1f",
+      "control_contract.py": "1534d8c2fc981d2ecc25f5d4985a7244f97eb1e47944be5524b2d570f2eacfc8",
+      "reactive_control.py": "200f18b6f724d62fd8165685b1f0b5ad9965b7ae524fdc782f018a7e0626eb77"
+    }
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "approved": true,
+  "checks": {
+    "initial_energy_and_averages_zero": true,
+    "gross_energy_nonnegative_monotonic": true,
+    "soc_limits_at_samples": true,
+    "average_power": true,
+    "peak": true,
+    "balance_formula": true,
+    "balance_residual": true
+  },
+  "metrics": {
+    "intervals": 2,
+    "duration_h": 0.5,
+    "E_import_kWh": 22.206399873735773,
+    "E_export_kWh": 0.0012102953863156,
+    "E_net_import_kWh": 22.205189578349458,
+    "E_PV_kWh": -9.282425304150523e-05,
+    "E_discharge_kWh": 0.0006577155020163,
+    "E_charge_kWh": 2.5007264957144866,
+    "E_throughput_kWh": 2.501384211216503,
+    "E_load_kWh": 19.70502797388388,
+    "peak_import_kW": 44.787310929087965,
+    "peak_interval_end_sim_s": 30.0,
+    "SOC_initial_pu": 0.6,
+    "SOC_final_pu": 0.6249196404836826,
+    "SOC_min_pu": 0.6,
+    "SOC_max_pu": 0.6249196404836826,
+    "delta_SOC_pu": 0.02491964048368267,
+    "max_avg_error_kW": 7.105427357601002e-15,
+    "max_peak_error_kW": 0.0,
+    "max_balance_formula_error_kWh": 1.262177448353619e-29,
+    "max_residual_kWh": 6.394884621840902e-14
+  },
+  "diagnostics": {
+    "max_load_error_kW": 0.0801980898057692,
+    "max_pv_error_kW": 0.0003710468893721,
+    "rpc_total_s": 18.699499499998637,
+    "rpc_mean_s": 9.349749749999319,
+    "rpc_max_s": 9.874243300000671
+  }
+}
