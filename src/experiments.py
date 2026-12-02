@@ -13,6 +13,7 @@ import subprocess
 import traceback
 import xmlrpc.client
 from datetime import datetime, timezone
+from dataclasses import asdict
 from pathlib import Path
 from time import perf_counter
 
@@ -22,6 +23,8 @@ import pandas as pd
 from plecs_profiles import (ROOT, LOAD_FILE, PV_FILE, BESS_FILE, make_case, sha256)
 from plecs_interface import (PlecsInterface, NoRetryTransport, TS_SIM, ALPHA, DT_H, P_MAX_KW)
 from energy_metrics import COLS, read_energy, read_steps, evaluate, compare
+from control_contract import ControlObservation, decision_record
+from reactive_control import ReactiveConfig, decide
 
 MODEL = 'Micro-grid'
 FILES = (LOAD_FILE, PV_FILE, BESS_FILE, 'timeline.csv')
@@ -43,7 +46,8 @@ def git_info():
     return {'commit': git('rev-parse', 'HEAD'), 'branch': git('branch', '--show-current'),
             'tracked_changes': git('status', '--porcelain', '--untracked-files=no'),
             'module_sha256': {p: sha256(Path(__file__).with_name(p)) for p in
-                ('experiments.py', 'plecs_interface.py', 'plecs_profiles.py', 'energy_metrics.py')}}
+                ('experiments.py', 'plecs_interface.py', 'plecs_profiles.py', 'energy_metrics.py',
+                 'control_contract.py', 'reactive_control.py')}}
 
 
 def check_case(case, allow_test=False):
@@ -109,8 +113,9 @@ def copy_case(source, target):
 def run_experiment(out, *, case=None, day=None, clean=None, model=None, steps=None,
                    p_ref_kw=0.0, threshold_kw=None, reference_energy=None,
                    allow_test=False, url='http://localhost:1080', timeout=120.0,
-                   plant_factory=PlecsInterface, proxy_factory=xmlrpc.client.ServerProxy):
-    """Run a fixed-reference test; no controller accesses the real timeline.
+                   plant_factory=PlecsInterface, proxy_factory=xmlrpc.client.ServerProxy,
+                   reactive=None):
+    """Run a fixed-reference or causal reactive policy; controllers never receive the real timeline.
 
     Factories are injectable for tests without PLECS. A successful run closes
     only the copy it loaded; failures preserve all records and do not retry.
@@ -122,6 +127,16 @@ def run_experiment(out, *, case=None, day=None, clean=None, model=None, steps=No
         raise ValueError('Reference outside BESS limits')
     if not math.isfinite(timeout) or timeout <= 0:
         raise ValueError('Invalid timeout')
+    if reactive is not None:
+        if not isinstance(reactive, ReactiveConfig):
+            raise TypeError('Expected ReactiveConfig')
+        if p_ref_kw != 0:
+            raise ValueError('Constant reference is incompatible with reactive control')
+        if (reactive.capacity_kwh, reactive.power_kw, reactive.soc_min, reactive.soc_max, reactive.dt_h) != (100., P_MAX_KW, .2, .9, DT_H):
+            raise ValueError('Reactive limits must match the canonical plant')
+        if threshold_kw is not None and threshold_kw != reactive.threshold_kw:
+            raise ValueError('Metric and control thresholds differ')
+        threshold_kw = reactive.threshold_kw
     if threshold_kw is not None and (not math.isfinite(threshold_kw) or threshold_kw < 0):
         raise ValueError('Invalid metric threshold')
     if steps is not None and (type(steps) is not int or steps <= 0):
@@ -157,8 +172,9 @@ def run_experiment(out, *, case=None, day=None, clean=None, model=None, steps=No
         config = {'source_case': str(source.resolve()), 'model_path': str(plant_dir/(MODEL+'.plecs')),
                   'date': m['local_date'], 'split': m['split'], 'steps': n,
                   'case_intervals': m['intervals'], 'duration_sim_s': n*TS_SIM,
-                  'duration_energy_h': n*DT_H, 'policy': 'zero' if p_ref_kw == 0 else 'constant',
-                  'p_ref_kw': p_ref_kw, 'q_ref_var': 0, 'threshold_kw': threshold_kw,
+                  'duration_energy_h': n*DT_H, 'policy': 'reactive' if reactive is not None else ('zero' if p_ref_kw == 0 else 'constant'),
+                  'reactive_config': asdict(reactive) if reactive is not None else None,
+                  'p_ref_kw': None if reactive is not None else p_ref_kw, 'q_ref_var': 0, 'threshold_kw': threshold_kw,
                   'reference_energy': str(Path(reference_energy).resolve()) if reference_energy is not None else None,
                   'reference_sha256': sha256(out/'reference_energy.csv') if reference is not None else None,
                   'solver': {'Solver':'radau','AbsTol':1e-4,'RelTol':1e-5,'MaxStep':0.02,'Timeout':timeout},
@@ -178,17 +194,25 @@ def run_experiment(out, *, case=None, day=None, clean=None, model=None, steps=No
         proxy.plecs.load(str((plant_dir/(MODEL+'.plecs')).resolve()))
         status.update(state='running', model_loaded=True)
         write_json(out/'status.json', status)
-        print(f"CASE {m['local_date']} | {n}/{m['intervals']} steps | P_ref={p_ref_kw:+.3f} kW", flush=True)
+        print(f"CASE {m['local_date']} | {n}/{m['intervals']} steps | policy={config['policy']}", flush=True)
         timings = []
         with plant_factory(url=url, model=MODEL, timeout=timeout) as plant, (out/'steps.csv').open('x', newline='', encoding='utf-8') as f:
             plant.reset()
             writer = None
+            observation = None
+            start_utc = datetime.fromisoformat(m['start_utc'])
             for k in range(n):
-                # The fixed policy never reads timeline or subsequent observations.
-                step = plant.step(p_ref_kw)
+                # The policy sees only the last completed boundary, not timeline.
+                decision = decide(observation, reactive) if reactive is not None else None
+                action = decision.p_ref_kw if decision is not None else p_ref_kw
+                if not math.isfinite(action) or abs(action) > P_MAX_KW:
+                    raise ValueError('Policy returned an invalid reference')
+                step = plant.step(action)
                 if k == 0:
                     pd.DataFrame([{'time_s':step.start_s, **step.initial}])[COLS].to_csv(out/'initial_sample.csv', index=False)
                 row = step.as_record()
+                if decision is not None:
+                    row.update(decision_record(observation, decision))
                 # Profile comparison is post-action diagnostics only.
                 row['P_load_ideal_kW'] = float(timeline.iloc[k].load_kw)
                 row['P_PV_ideal_kW'] = float(timeline.iloc[k].pv_kw)
@@ -200,7 +224,9 @@ def run_experiment(out, *, case=None, day=None, clean=None, model=None, steps=No
                 timings.append(step.runtime_rpc_s)
                 status['completed_steps'] = k+1
                 write_json(out/'status.json', status)
-                print(f"{k+1}/{n} | t={step.stop_s:.0f}s | PCC={row['P_PCC_avg_kW']:.3f} kW | SOC={row['SOC_pu']:.9f} | RPC={step.runtime_rpc_s:.2f}s", flush=True)
+                if reactive is not None:
+                    observation = ControlObservation.from_sample(step.stop_s, step.final, start_utc, ALPHA)
+                print(f"{k+1}/{n} | t={step.stop_s:.0f}s | P_ref={action:+.3f} kW | PCC={row['P_PCC_avg_kW']:.3f} kW | SOC={row['SOC_pu']:.9f} | RPC={step.runtime_rpc_s:.2f}s", flush=True)
         df = read_steps(out/'steps.csv', out/'initial_sample.csv')
         report = evaluate(df, n, threshold_kw)
         if reference is not None:
@@ -241,7 +267,11 @@ def main():
     p.add_argument('--model', type=Path)
     p.add_argument('--steps', type=int, help='Prefix of case, default complete local day')
     p.add_argument('--p-ref-kw', type=float, default=0.0, help='Constant active reference, default zero')
-    p.add_argument('--threshold-kw', type=float, help='Optional evaluation threshold only')
+    p.add_argument('--policy', choices=('fixed','reactive'), default='fixed')
+    p.add_argument('--threshold-kw', type=float, help='Metric threshold; also control threshold for reactive')
+    p.add_argument('--charge-mode', choices=('pv_only','grid_headroom'))
+    p.add_argument('--eta-charge', type=float)
+    p.add_argument('--eta-discharge', type=float)
     p.add_argument('--reference-energy', type=Path, help='Headered trajectory, same profile/policy/horizon only')
     p.add_argument('--out', type=Path, required=True, help='New directory, never overwritten')
     p.add_argument('--allow-test', action='store_true')
@@ -250,10 +280,17 @@ def main():
     a = p.parse_args()
     if a.case and (a.clean or a.model):
         p.error('--clean/--model only valid with --date')
+    reactive = None
+    if a.policy == 'reactive':
+        if any(x is None for x in (a.threshold_kw, a.charge_mode, a.eta_charge, a.eta_discharge)):
+            p.error('reactive requires threshold, charge mode and both efficiencies')
+        reactive = ReactiveConfig(a.threshold_kw, a.charge_mode, a.eta_charge, a.eta_discharge)
+    elif any(x is not None for x in (a.charge_mode, a.eta_charge, a.eta_discharge)):
+        p.error('charge mode and efficiencies require reactive policy')
     report = run_experiment(a.out, case=a.case, day=a.date, clean=a.clean, model=a.model,
                             steps=a.steps, p_ref_kw=a.p_ref_kw, threshold_kw=a.threshold_kw,
                             reference_energy=a.reference_energy, allow_test=a.allow_test,
-                            url=a.url, timeout=a.timeout)
+                            url=a.url, timeout=a.timeout, reactive=reactive)
     return 0 if report['approved'] else 1
 
 
