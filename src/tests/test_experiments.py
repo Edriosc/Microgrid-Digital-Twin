@@ -16,6 +16,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from experiments import run_experiment, check_case, MODEL, FILES
 from plecs_profiles import sha256, LOAD_FILE, PV_FILE, BESS_FILE
 from energy_metrics import COLS
+from plecs_interface import CHANNELS
 
 
 class FakeRPC:
@@ -49,7 +50,8 @@ class FakePlant:
 
     def reset(self):
         self.k = 0
-        self.obs = dict.fromkeys(COLS[1:], 0.0)
+        # RPC samples include instantaneous channels as well as energy metrics.
+        self.obs = dict.fromkeys(CHANNELS, 0.0)
         self.obs['SOC_pu'] = .6
 
     def __enter__(self):
@@ -70,7 +72,11 @@ class FakePlant:
             raise ValueError('fake only supports zero policy')
         self.obs.update(E_import_kWh=self.k*8.75, E_PV_kWh=self.k*1.25,
                         E_load_kWh=self.k*10, P_PCC_avg_kW=35,
-                        P_PV_avg_kW=5, P_load_avg_kW=40, P_peak_kW=35)
+                        P_PV_avg_kW=5, P_load_avg_kW=40, P_peak_kW=35,
+                        # Deliberately different boundary readings distinguish
+                        # instantaneous W from completed interval means in kW.
+                        P_load_meas_W=42000., P_PV_meas_W=6000.,
+                        P_PCC_meas_W=36000., P_BESS_W=0.)
         final = self.obs.copy()
         return SimpleNamespace(start_s=start, stop_s=stop, initial=initial, final=final,
             runtime_rpc_s=.01, as_record=lambda: {'time_s':stop, 'P_ref_kW':p,
