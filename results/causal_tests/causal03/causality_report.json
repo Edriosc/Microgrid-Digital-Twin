@@ -1,0 +1,14 @@
+{
+  "checks": {
+    "both_energy_validations": true,
+    "initial_zero_both": true,
+    "causal_observation_grid": true,
+    "same_decision_t15": true,
+    "nonzero_discharge_t15": true,
+    "perturbation_affects_next_decision_t30": true
+  },
+  "approved": true,
+  "delta_action_t15_kw": 0.0,
+  "delta_action_t30_kw": 4.995033381122958,
+  "diagnostic_threshold_kw": 35.0
+}
