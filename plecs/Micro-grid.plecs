@@ -68,7 +68,9 @@ Plecs {
 "n = 0.8*sqrt(2/3)*V_LL;\n\nr_load = 100;\n\n\n% ============================="
 "=============\n% Energy Monitoring\n% ======================================="
 "===\n\nK_energy = alpha/3.6e6;\nDelta_t_h = Ts_energy/3600;\nK_avg = 1/Delta_"
-"t_h;\neps_P = 0.1"
+"t_h;\neps_P = 0.1\n\n% ==========================================\n% External"
+" BESS reference - RPC\n% ==========================================\n\nP_BESS"
+"_ref_W = 0;\nQ_BESS_ref_var = 0;"
   InitialState  "1"
   SystemState   ""
   JacobianComputation "2"
@@ -110,10 +112,50 @@ Plecs {
   NetlistParserDetails "2"
   InvalidNetlistFunctionEvaluationMsg "1"
   IncompatibleInitialConditionMsg "2"
+  Terminal {
+    Type          Output
+    Index         "1"
+  }
+  Terminal {
+    Type          Output
+    Index         "2"
+  }
+  Terminal {
+    Type          Output
+    Index         "3"
+  }
+  Terminal {
+    Type          Output
+    Index         "4"
+  }
+  Terminal {
+    Type          Output
+    Index         "5"
+  }
+  Terminal {
+    Type          Output
+    Index         "6"
+  }
+  Terminal {
+    Type          Output
+    Index         "7"
+  }
+  Terminal {
+    Type          Output
+    Index         "8"
+  }
+  Terminal {
+    Type          Output
+    Index         "9"
+  }
+  Terminal {
+    Type          Output
+    Index         "10"
+  }
   Schematic {
     Location      [-1920, 23; 0, 989]
-    ZoomFactor    0.873844
-    SliderPosition [1542, 0]
+    ZoomFactor    0.999998
+    SliderPosition [2632, 225]
     ShowBrowser   off
     BrowserWidth  100
     Component {
@@ -16384,7 +16426,7 @@ Plecs {
       Type          FromFile
       Name          "From File"
       Show          off
-      Position      [255, 810]
+      Position      [265, 725]
       Direction     right
       Flipped       off
       LabelPosition north
@@ -17591,7 +17633,7 @@ Plecs {
       Type          Scope
       Name          "V_DC_V"
       Show          on
-      Position      [3695, 390]
+      Position      [3700, 360]
       Direction     up
       Flipped       off
       LabelPosition south
@@ -43163,6 +43205,426 @@ Plecs {
         }
       }
     }
+    Component {
+      Type          Output
+      Name          "E_kWh"
+      Show          on
+      Position      [3875, 815]
+      Direction     right
+      Flipped       off
+      LabelPosition south
+      Parameter {
+        Variable      "Index"
+        Value         "1"
+        Show          on
+      }
+      Parameter {
+        Variable      "Width"
+        Value         "6"
+        Show          off
+      }
+    }
+    Component {
+      Type          Output
+      Name          "P_avg_kW"
+      Show          on
+      Position      [3875, 880]
+      Direction     right
+      Flipped       off
+      LabelPosition south
+      Parameter {
+        Variable      "Index"
+        Value         "2"
+        Show          on
+      }
+      Parameter {
+        Variable      "Width"
+        Value         "4"
+        Show          off
+      }
+    }
+    Component {
+      Type          Output
+      Name          "P_peak_kW"
+      Show          on
+      Position      [3875, 945]
+      Direction     right
+      Flipped       off
+      LabelPosition south
+      Parameter {
+        Variable      "Index"
+        Value         "3"
+        Show          on
+      }
+      Parameter {
+        Variable      "Width"
+        Value         "1"
+        Show          off
+      }
+    }
+    Component {
+      Type          Output
+      Name          "E_residual_kWh"
+      Show          on
+      Position      [3875, 1015]
+      Direction     right
+      Flipped       off
+      LabelPosition south
+      Parameter {
+        Variable      "Index"
+        Value         "4"
+        Show          on
+      }
+      Parameter {
+        Variable      "Width"
+        Value         "1"
+        Show          off
+      }
+    }
+    Component {
+      Type          Output
+      Name          "SOC_out_pu"
+      Show          on
+      Position      [3875, 1075]
+      Direction     right
+      Flipped       off
+      LabelPosition south
+      Parameter {
+        Variable      "Index"
+        Value         "5"
+        Show          on
+      }
+      Parameter {
+        Variable      "Width"
+        Value         "1"
+        Show          off
+      }
+    }
+    Component {
+      Type          Constant
+      Name          "Constant"
+      Show          on
+      Position      [250, 810]
+      Direction     right
+      Flipped       off
+      LabelPosition south
+      Frame         [-10, -10; 10, 10]
+      Parameter {
+        Variable      "Value"
+        Value         "[P_BESS_ref_W, Q_BESS_ref_var]"
+        Show          off
+      }
+      Parameter {
+        Variable      "DataType"
+        Value         "10"
+        Show          off
+      }
+    }
+    Component {
+      Type          From
+      Name          "From11"
+      Show          off
+      Position      [3595, 1240]
+      Direction     right
+      Flipped       off
+      LabelPosition south
+      Parameter {
+        Variable      "Tag"
+        Value         "V_bus_abc"
+        Show          off
+      }
+      Parameter {
+        Variable      "Visibility"
+        Value         "2"
+        Show          off
+      }
+      Parameter {
+        Variable      "NoMatchingCounterpartAction"
+        Value         "1"
+        Show          off
+      }
+      Parameter {
+        Variable      "CustomMessage"
+        Value         ""
+        Show          off
+        Evaluate      on
+      }
+      Parameter {
+        Variable      "HighlightLevel"
+        Value         "0"
+        Show          off
+      }
+    }
+    Component {
+      Type          From
+      Name          "From43"
+      Show          off
+      Position      [3595, 1280]
+      Direction     right
+      Flipped       off
+      LabelPosition south
+      Parameter {
+        Variable      "Tag"
+        Value         "i_ld1"
+        Show          off
+      }
+      Parameter {
+        Variable      "Visibility"
+        Value         "2"
+        Show          off
+      }
+      Parameter {
+        Variable      "NoMatchingCounterpartAction"
+        Value         "1"
+        Show          off
+      }
+      Parameter {
+        Variable      "CustomMessage"
+        Value         ""
+        Show          off
+        Evaluate      on
+      }
+      Parameter {
+        Variable      "HighlightLevel"
+        Value         "0"
+        Show          off
+      }
+    }
+    Component {
+      Type          From
+      Name          "From44"
+      Show          off
+      Position      [3595, 1320]
+      Direction     right
+      Flipped       off
+      LabelPosition south
+      Parameter {
+        Variable      "Tag"
+        Value         "i_lq1"
+        Show          off
+      }
+      Parameter {
+        Variable      "Visibility"
+        Value         "2"
+        Show          off
+      }
+      Parameter {
+        Variable      "NoMatchingCounterpartAction"
+        Value         "1"
+        Show          off
+      }
+      Parameter {
+        Variable      "CustomMessage"
+        Value         ""
+        Show          off
+        Evaluate      on
+      }
+      Parameter {
+        Variable      "HighlightLevel"
+        Value         "0"
+        Show          off
+      }
+    }
+    Component {
+      Type          From
+      Name          "From45"
+      Show          off
+      Position      [3595, 1360]
+      Direction     right
+      Flipped       off
+      LabelPosition south
+      Parameter {
+        Variable      "Tag"
+        Value         "P2"
+        Show          off
+      }
+      Parameter {
+        Variable      "Visibility"
+        Value         "2"
+        Show          off
+      }
+      Parameter {
+        Variable      "NoMatchingCounterpartAction"
+        Value         "1"
+        Show          off
+      }
+      Parameter {
+        Variable      "CustomMessage"
+        Value         ""
+        Show          off
+        Evaluate      on
+      }
+      Parameter {
+        Variable      "HighlightLevel"
+        Value         "0"
+        Show          off
+      }
+    }
+    Component {
+      Type          From
+      Name          "From46"
+      Show          off
+      Position      [3595, 1400]
+      Direction     right
+      Flipped       off
+      LabelPosition south
+      Parameter {
+        Variable      "Tag"
+        Value         "V_dc"
+        Show          off
+      }
+      Parameter {
+        Variable      "Visibility"
+        Value         "2"
+        Show          off
+      }
+      Parameter {
+        Variable      "NoMatchingCounterpartAction"
+        Value         "1"
+        Show          off
+      }
+      Parameter {
+        Variable      "CustomMessage"
+        Value         ""
+        Show          off
+        Evaluate      on
+      }
+      Parameter {
+        Variable      "HighlightLevel"
+        Value         "0"
+        Show          off
+      }
+    }
+    Component {
+      Type          Output
+      Name          "V_bus_abc_V"
+      Show          on
+      Position      [3685, 1240]
+      Direction     right
+      Flipped       off
+      LabelPosition south
+      Parameter {
+        Variable      "Index"
+        Value         "6"
+        Show          on
+      }
+      Parameter {
+        Variable      "Width"
+        Value         "3"
+        Show          off
+      }
+    }
+    Component {
+      Type          Output
+      Name          "I_BESS_d_A"
+      Show          on
+      Position      [3685, 1280]
+      Direction     right
+      Flipped       off
+      LabelPosition south
+      Parameter {
+        Variable      "Index"
+        Value         "7"
+        Show          on
+      }
+      Parameter {
+        Variable      "Width"
+        Value         "1"
+        Show          off
+      }
+    }
+    Component {
+      Type          Output
+      Name          "I_BESS_q_A"
+      Show          on
+      Position      [3685, 1320]
+      Direction     right
+      Flipped       off
+      LabelPosition south
+      Parameter {
+        Variable      "Index"
+        Value         "8"
+        Show          on
+      }
+      Parameter {
+        Variable      "Width"
+        Value         "1"
+        Show          off
+      }
+    }
+    Component {
+      Type          Output
+      Name          "P_BESS_meas_W"
+      Show          on
+      Position      [3685, 1360]
+      Direction     right
+      Flipped       off
+      LabelPosition south
+      Parameter {
+        Variable      "Index"
+        Value         "9"
+        Show          on
+      }
+      Parameter {
+        Variable      "Width"
+        Value         "1"
+        Show          off
+      }
+    }
+    Component {
+      Type          Output
+      Name          "V_DC_BESS_V"
+      Show          on
+      Position      [3685, 1400]
+      Direction     right
+      Flipped       off
+      LabelPosition south
+      Parameter {
+        Variable      "Index"
+        Value         "10"
+        Show          on
+      }
+      Parameter {
+        Variable      "Width"
+        Value         "1"
+        Show          off
+      }
+    }
+    Component {
+      Type          Goto
+      Name          "Goto7"
+      Show          off
+      Position      [3690, 435]
+      Direction     right
+      Flipped       off
+      LabelPosition south
+      Parameter {
+        Variable      "Tag"
+        Value         "V_dc"
+        Show          off
+      }
+      Parameter {
+        Variable      "Visibility"
+        Value         "2"
+        Show          off
+      }
+      Parameter {
+        Variable      "NoMatchingCounterpartAction"
+        Value         "2"
+        Show          off
+      }
+      Parameter {
+        Variable      "CustomMessage"
+        Value         ""
+        Show          off
+        Evaluate      on
+      }
+      Parameter {
+        Variable      "HighlightLevel"
+        Value         "0"
+        Show          off
+      }
+    }
     Connection {
       Type          Wire
       SrcComponent  "V3"
@@ -44066,13 +44528,6 @@ Plecs {
       Points        [1350, 1170]
       DstComponent  "3ph Meter6"
       DstTerminal   3
-    }
-    Connection {
-      Type          Signal
-      SrcComponent  "From File"
-      SrcTerminal   1
-      DstComponent  "Demux"
-      DstTerminal   1
     }
     Connection {
       Type          Signal
@@ -45280,14 +45735,6 @@ Plecs {
     Connection {
       Type          Signal
       SrcComponent  "Battery"
-      SrcTerminal   1
-      Points        [3655, 465; 3655, 680; 3025, 680; 3025, 525]
-      DstComponent  "AC_DC Power Balance"
-      DstTerminal   5
-    }
-    Connection {
-      Type          Signal
-      SrcComponent  "Battery"
       SrcTerminal   2
       DstComponent  "SOC Estimator"
       DstTerminal   2
@@ -45426,36 +45873,134 @@ Plecs {
       Type          Signal
       SrcComponent  "Energy Monitoring"
       SrcTerminal   1
-      DstComponent  "Scope30"
-      DstTerminal   1
+      Points        [3750, 840]
+      Branch {
+        DstComponent  "Scope30"
+        DstTerminal   1
+      }
+      Branch {
+        Points        [3750, 815]
+        DstComponent  "E_kWh"
+        DstTerminal   1
+      }
     }
     Connection {
       Type          Signal
       SrcComponent  "Energy Monitoring"
       SrcTerminal   2
-      DstComponent  "Scope31"
-      DstTerminal   1
+      Points        [3750, 905]
+      Branch {
+        DstComponent  "Scope31"
+        DstTerminal   1
+      }
+      Branch {
+        Points        [3750, 880]
+        DstComponent  "P_avg_kW"
+        DstTerminal   1
+      }
     }
     Connection {
       Type          Signal
       SrcComponent  "Energy Monitoring"
       SrcTerminal   3
-      DstComponent  "Scope32"
-      DstTerminal   1
+      Points        [3750, 970]
+      Branch {
+        DstComponent  "Scope32"
+        DstTerminal   1
+      }
+      Branch {
+        Points        [3750, 945]
+        DstComponent  "P_peak_kW"
+        DstTerminal   1
+      }
     }
     Connection {
       Type          Signal
       SrcComponent  "Energy Monitoring"
       SrcTerminal   4
-      DstComponent  "Scope33"
-      DstTerminal   1
+      Points        [3750, 1035]
+      Branch {
+        DstComponent  "Scope33"
+        DstTerminal   1
+      }
+      Branch {
+        Points        [3750, 1015]
+        DstComponent  "E_residual_kWh"
+        DstTerminal   1
+      }
     }
     Connection {
       Type          Signal
       SrcComponent  "Energy Monitoring"
       SrcTerminal   5
-      DstComponent  "Scope34"
+      Points        [3750, 1100]
+      Branch {
+        DstComponent  "Scope34"
+        DstTerminal   1
+      }
+      Branch {
+        Points        [3750, 1075]
+        DstComponent  "SOC_out_pu"
+        DstTerminal   1
+      }
+    }
+    Connection {
+      Type          Signal
+      SrcComponent  "Constant"
+      SrcTerminal   1
+      DstComponent  "Demux"
       DstTerminal   1
+    }
+    Connection {
+      Type          Signal
+      SrcComponent  "From11"
+      SrcTerminal   1
+      DstComponent  "V_bus_abc_V"
+      DstTerminal   1
+    }
+    Connection {
+      Type          Signal
+      SrcComponent  "From43"
+      SrcTerminal   1
+      DstComponent  "I_BESS_d_A"
+      DstTerminal   1
+    }
+    Connection {
+      Type          Signal
+      SrcComponent  "From44"
+      SrcTerminal   1
+      DstComponent  "I_BESS_q_A"
+      DstTerminal   1
+    }
+    Connection {
+      Type          Signal
+      SrcComponent  "From45"
+      SrcTerminal   1
+      DstComponent  "P_BESS_meas_W"
+      DstTerminal   1
+    }
+    Connection {
+      Type          Signal
+      SrcComponent  "From46"
+      SrcTerminal   1
+      DstComponent  "V_DC_BESS_V"
+      DstTerminal   1
+    }
+    Connection {
+      Type          Signal
+      SrcComponent  "Battery"
+      SrcTerminal   1
+      Points        [3640, 465]
+      Branch {
+        Points        [3655, 465; 3655, 680; 3025, 680; 3025, 525]
+        DstComponent  "AC_DC Power Balance"
+        DstTerminal   5
+      }
+      Branch {
+        Points        [3640, 435]
+        DstComponent  "Goto7"
+        DstTerminal   1
+      }
     }
     Annotation {
       Name          "<html><body>\n<p>-</p>\n<p> </p></body></html>"
