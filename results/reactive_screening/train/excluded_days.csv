@@ -1,0 +1,4 @@
+local_date,reason,expected_intervals
+2015-03-13,invalid_interval,96
+2016-03-21,invalid_interval,96
+2016-06-20,invalid_interval,96
