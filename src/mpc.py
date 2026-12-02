@@ -1,0 +1,194 @@
+"""Nominal weighted convex MPC (MPC-02a). No PLECS or future actuals.
+
+Inputs: nominal net-load forecast in kW, measured SOC in pu, peak already
+reached today in kW. AC BESS power is positive for discharge. A single
+continuous convex problem in transformed internal power is solved with
+SciPy SLSQP and analytical derivatives. No automatic fallback on failure.
+"""
+from __future__ import annotations
+from dataclasses import dataclass
+import math
+import time
+import numpy as np
+import pandas as pd
+from scipy.optimize import Bounds, LinearConstraint, minimize
+from bess_model import BessModel
+
+
+@dataclass(frozen=True)
+class MPCWeights:
+    q_excess: float
+    r_effort: float
+
+    def __post_init__(self):
+        if not all(math.isfinite(v) and v >= 0 for v in (self.q_excess, self.r_effort)):
+            raise ValueError('Weights must be finite and nonnegative; peak weight is fixed at 1')
+
+
+@dataclass(frozen=True)
+class MPCResult:
+    power_kw: np.ndarray
+    internal_kw: np.ndarray
+    soc_pu: np.ndarray  # H+1, includes measured initial SOC
+    pcc_kw: np.ndarray
+    peak_kw: float  # includes historical peak
+    objective: float
+    peak_term: float
+    excess_term: float
+    effort_term: float
+    loss_kwh: float
+    throughput_kwh: float
+    runtime_s: float
+    iterations: int
+    solver_message: str
+    max_constraint_violation: float  # normalized constraints
+    max_power_roundoff_kw: float
+    effective_soc_min: float
+    effective_soc_max: float
+
+    @property
+    def p_ref_kw(self):
+        return float(self.power_kw[0])
+
+
+class MPCError(RuntimeError):
+    pass
+
+
+def horizon_until_midnight(issue, max_horizon, timezone='America/Los_Angeles'):
+    """Number of 15-min starts remaining in local day, capped at max_horizon."""
+    if isinstance(max_horizon, bool) or not isinstance(max_horizon, (int, np.integer)) or not 1 <= max_horizon <= 96:
+        raise ValueError('max_horizon must be an integer in [1,96]')
+    t = pd.Timestamp(issue)
+    if t.tzinfo is None or pd.isna(t):
+        raise ValueError('Timezone-aware issue required')
+    t = t.tz_convert('UTC')
+    if t != t.floor('15min'):
+        raise ValueError('Issue must lie on the 15-minute UTC grid')
+    next_day = t.tz_convert(timezone).normalize() + pd.DateOffset(days=1)
+    n = (next_day.tz_convert('UTC') - t) / pd.Timedelta(minutes=15)
+    if n != int(n) or n <= 0:
+        raise ValueError('Invalid day boundary')
+    return min(int(n), int(max_horizon))
+
+
+def _g(u, a):
+    return u + a*u*u
+
+
+def _phi(w, a):
+    return 2*w / (1+np.sqrt(1+4*a*w))
+
+
+def solve_mpc(net_forecast_kw, soc_pu, historical_peak_kw, weights: MPCWeights,
+              *, model: BessModel | None = None, threshold_kw=80.0,
+              ftol=1e-10, maxiter=500):
+    """One solve; caller must truncate forecast to the current local day.
+
+    All costs normalized; q_peak=1. SOC is NOT clipped. If measured SOC lies
+    inside physical but outside operational limits, widen only that bound to
+    the measured value. First action independently obeys BessModel bounds;
+    the predicted later states may use this widened envelope until replanning.
+    Zero dispatch is always feasible, including with no PV for recovery.
+    This is an explicitly logged marginal-state convention, not a safety proof.
+    """
+    b = BessModel() if model is None else model
+    if not isinstance(weights, MPCWeights):
+        raise TypeError('Supply explicit MPCWeights')
+    d = np.asarray(net_forecast_kw, dtype=float)
+    if d.ndim != 1 or not 1 <= len(d) <= 96 or not np.isfinite(d).all():
+        raise ValueError('Expected 1..96 finite net-load predictions')
+    s0, hist, th = float(soc_pu), float(historical_peak_kw), float(threshold_kw)
+    if not all(map(math.isfinite, (s0, hist, th, ftol))) or hist < 0 or th <= 0 or ftol <= 0:
+        raise ValueError('Invalid SOC, peak, threshold or solver tolerance')
+    if not b.soc_physical_min <= s0 <= b.soc_physical_max:
+        raise ValueError('Measured SOC outside physical bounds')
+    if not isinstance(maxiter, int) or isinstance(maxiter, bool) or maxiter < 1:
+        raise ValueError('maxiter must be a positive integer')
+    H = len(d)
+    P, a, dt, E = b.power_max_kw, b.loss_coeff_kw_inv, b.dt_h, b.capacity_kwh
+    smin, smax = min(b.soc_min,s0), max(b.soc_max,s0)
+    # PV-only in the forecast, not a guarantee on realized PCC.
+    umin = -np.minimum(P, np.maximum(0., -d))
+    umax = np.full(H, P)
+    lo0, hi0 = b.power_bounds(s0)
+    umin[0] = max(umin[0], lo0)
+    umax[0] = min(umax[0], hi0)
+    low, high = _g(umin,a)/P, _g(umax,a)/P
+    # x=[w/Pmax, z/threshold]. All constraints well scaled.
+    lb = np.r_[low, hist/th]
+    ub = np.r_[high, np.inf]
+    A = np.column_stack((np.tril(np.ones((H,H))), np.zeros(H)))
+    cmin = (s0-smax)*E/(dt*P)
+    cmax = (s0-smin)*E/(dt*P)
+    linear = LinearConstraint(A, np.full(H,cmin), np.full(H,cmax))
+    eye = np.eye(H)
+    ratio = P/th
+    dn = d/th
+    qe, r = weights.q_excess, weights.r_effort
+
+    def parts(x):
+        v = x[:-1]
+        un = _phi(v*P,a)/P
+        du = 1/np.sqrt(1+4*a*P*v)
+        pn = dn-ratio*un
+        exc = np.maximum(pn-1,0.)
+        return un,du,pn,exc
+
+    def obj(x):
+        un,_,_,exc = parts(x)
+        return float(x[-1]+qe*np.mean(exc**2)+r*np.mean(un**2))
+
+    def grad(x):
+        un,du,_,exc = parts(x)
+        return np.r_[(-2*qe*ratio*exc+2*r*un)*du/H, 1.]
+
+    def peak_constraint(x):
+        return x[-1]-parts(x)[2]
+
+    def peak_jac(x):
+        du = parts(x)[1]
+        return np.column_stack((eye*(ratio*du),np.ones(H)))
+
+    x0 = np.r_[np.zeros(H), max(hist, 0., float(np.max(d)))/th]
+    t0 = time.perf_counter()
+    opt = minimize(obj,x0,jac=grad,method='SLSQP',bounds=Bounds(lb,ub),
+                   constraints=[linear,{'type':'ineq','fun':peak_constraint,'jac':peak_jac}],
+                   options={'ftol':ftol,'maxiter':maxiter})
+    runtime = time.perf_counter()-t0
+    if not opt.success or not np.isfinite(opt.x).all():
+        raise MPCError(f'SLSQP failed: {opt.message}')
+    x = opt.x
+    cs = np.cumsum(x[:-1])
+    violation = max(0.,float(np.max(lb-x)),float(np.max(x-ub)),
+                    float(np.max(cmin-cs)),float(np.max(cs-cmax)),
+                    float(np.max(-peak_constraint(x))))
+    tol = 1e-7
+    if violation > tol:
+        raise MPCError(f'Normalized constraint violation {violation:.3g}')
+    # Only numerical roundoff at AC bounds is corrected, recorded explicitly.
+    raw = _phi(x[:-1]*P,a)
+    u = np.clip(raw,umin,umax)
+    adjustment = float(np.max(np.abs(u-raw)))
+    if adjustment > P*tol:
+        raise MPCError('Power correction exceeds numerical tolerance')
+    w = _g(u,a)
+    soc = np.r_[s0,s0-dt/E*np.cumsum(w)]
+    pcc = d-u
+    peak = max(hist,0.,float(np.max(pcc)))
+    if abs(peak/th-x[-1]) > tol:
+        raise MPCError('Peak epigraph inconsistent with realized nominal optimum')
+    if np.min(soc) < smin-tol or np.max(soc) > smax+tol:
+        raise MPCError('SOC reconstruction violates effective bounds')
+    if abs(b.limit_reference(float(u[0]),s0)-u[0]) > P*tol:
+        raise MPCError('First reference violates BessModel bounds')
+    pterm = peak/th
+    eterm = float(qe*np.mean((np.maximum(pcc-th,0.)/th)**2))
+    rterm = float(r*np.mean((u/P)**2))
+    cost = pterm+eterm+rterm
+    if cost > obj(x0)+tol or abs(cost-opt.fun)>tol:
+        raise MPCError('Objective reconstruction or zero-dispatch comparison failed')
+    for arr in (u,w,soc,pcc): arr.setflags(write=False)
+    return MPCResult(u,w,soc,pcc,peak,cost,pterm,eterm,rterm,
+                     float(dt*a*np.sum(u*u)),float(dt*np.sum(np.abs(u))),
+                     runtime,int(opt.nit),str(opt.message),violation,adjustment,smin,smax)
