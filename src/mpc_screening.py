@@ -114,7 +114,10 @@ def simulate_day(prepared, policy, candidate=None, model=None):
             planned_final_soc=np.nan if result is None else float(result.soc_pu[-1]),
             solver_runtime_s=0. if result is None else result.runtime_s,
             solver_iterations=0 if result is None else result.iterations,
+            solver_lp_rounds=0 if result is None else result.lp_rounds,
             solver_recovery="none" if result is None else result.solver_recovery,
+            solver_path="not_applicable" if result is None else result.solver_path,
+            initial_solver_status=None if result is None else result.initial_solver_status,
             recovery_gap=0. if result is None or result.recovery_gap is None else result.recovery_gap,
             solver_violation=0. if result is None else result.max_constraint_violation,
             power_roundoff_kw=correction))
@@ -141,7 +144,13 @@ def day_metrics(x, b=None):
         max_power_roundoff_kw=float(x.power_roundoff_kw.max()),forecast_fallback_points=int(x.forecast_fallback_points.sum()),
         solver_recoveries=int((x.solver_recovery!="none").sum()),
         status8_certified=int((x.solver_recovery=="status8_certified").sum()),
+        other_status_certified=int((x.solver_recovery=="other_status_certified").sum()),
+        analytic_zero=int((x.solver_path=="analytic_zero").sum()),
+        initial_status4=int((x.initial_solver_status==4).sum()),
+        initial_status9=int((x.initial_solver_status==9).sum()),
         equivalent_peak_certified=int((x.solver_recovery=="equivalent_peak_certified").sum()),
+        lp_outer_certified=int((x.solver_recovery=="lp_outer_certified").sum()),
+        lp_rounds=int(x.solver_lp_rounds.sum()),
         max_recovery_gap=float(x.recovery_gap.max()))
 
 
@@ -165,8 +174,8 @@ def summarize(daily):
             mean_terminal_soc_pu=float(g.soc_final_pu.mean()),solves=int(g.solves.sum()),
             solver_runtime_s=float(g.solver_runtime_s.sum()),max_solver_runtime_s=float(g.max_solver_runtime_s.max()),
             max_solver_violation=float(g.max_solver_violation.max()),forecast_fallback_points=int(g.forecast_fallback_points.sum()),
-            solver_recoveries=int(g.solver_recoveries.sum()),status8_certified=int(g.status8_certified.sum()),
-            equivalent_peak_certified=int(g.equivalent_peak_certified.sum()),max_recovery_gap=float(g.max_recovery_gap.max())))
+            solver_recoveries=int(g.solver_recoveries.sum()),status8_certified=int(g.status8_certified.sum()),other_status_certified=int(g.other_status_certified.sum()),analytic_zero=int(g.analytic_zero.sum()),initial_status4=int(g.initial_status4.sum()),initial_status9=int(g.initial_status9.sum()),
+            equivalent_peak_certified=int(g.equivalent_peak_certified.sum()),lp_outer_certified=int(g.lp_outer_certified.sum()),lp_rounds=int(g.lp_rounds.sum()),max_recovery_gap=float(g.max_recovery_gap.max())))
     s=pd.DataFrame(rows)
     # Diagnostic Pareto set only, not an automated selection rule or tuning objective.
     x=s[['daily_peak_p95_kw','mean_exceedance_kwh','mean_throughput_kwh','mean_abs_terminal_delta_kwh']].to_numpy()
@@ -216,7 +225,7 @@ def run(clean,forecast_report,out,candidates=GRID,all_days=False):
         'No terminal restoration energy included in PCC; report terminal imbalance separately.',
         'Pilot calendar fixed by month, two DST dates and two prior functional examples; not a representative statistical sample.',
         'Forecasts are nominal and past-only; no uncertainty library, PLECS or 2019 scoring.',
-        'Status 8 numerical recoveries are logged and require a feasible near-optimal numerical tangent-LP gap <= 1e-6; unrecovered failures stop run. No substitute policy. Pareto flags diagnostic only.'])
+        'All unsuccessful SLSQP statuses are eligible for recovery; exact zero-dispatch optima are logged separately. Numerical recoveries are logged and require a feasible near-optimal numerical convex LP lower-bound gap <= 1e-6 (including iterative outer approximation if needed); unrecovered failures stop run. No substitute policy. Pareto flags diagnostic only.'])
     (out/'screening_report.json').write_text(json.dumps(meta,indent=2),encoding='utf-8')
     print(s[['configuration','daily_peak_p95_kw','mean_exceedance_kwh','mean_throughput_kwh','mean_terminal_deficit_kwh','pareto_nondominated']].to_string(index=False))
     return d,s

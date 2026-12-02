@@ -56,10 +56,13 @@ class RecoveryTests(unittest.TestCase):
     def test_no_acceptance_without_certificate(self):
         def fake(fun,x0,**kw):
             return OptimizeResult(x=x0.copy(),fun=fun(x0),success=False,status=8,nit=1,message='forced suboptimal feasible point')
-        with patch('mpc.minimize',side_effect=fake):
+        with patch('mpc.minimize',side_effect=fake), patch('mpc.linprog',return_value=OptimizeResult(success=False)):
             with self.assertRaises(MPCError): solve_mpc(D,.6,68.331,W)
 
-    def test_non_status8_still_fails(self):
-        with self.assertRaises(MPCError): solve_mpc(D,.6,68.331,W,maxiter=1)
+    def test_iteration_limit_recovers(self):
+        p=solve_mpc(D,.6,68.331,W,maxiter=1)
+        self.check(p)
+        self.assertEqual(p.initial_solver_status,9)
+        self.assertLessEqual(p.recovery_gap,1e-6)
 
 if __name__=='__main__': unittest.main()

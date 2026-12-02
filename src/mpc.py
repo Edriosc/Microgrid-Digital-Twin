@@ -3,7 +3,8 @@
 Inputs: nominal net-load forecast in kW, measured SOC in pu, peak already
 reached today in kW. AC BESS power is positive for discharge. A single
 continuous convex problem in transformed internal power is solved with
-SciPy SLSQP and analytical derivatives. Status 8 has audited numerical recovery;
+SciPy SLSQP and analytical derivatives. Numerical failures have audited recovery
+with convex LP outer approximation as a final independent method;
 no substitute control policy on solver failure.
 """
 from __future__ import annotations
@@ -48,6 +49,9 @@ class MPCResult:
     effective_soc_max: float
     solver_recovery: str = "none"
     recovery_gap: float | None = None
+    lp_rounds: int = 0
+    solver_path: str = "slsqp"
+    initial_solver_status: int | None = None
 
     @property
     def p_ref_kw(self):
@@ -207,33 +211,123 @@ def solve_mpc(net_forecast_kw, soc_pu, historical_peak_kw, weights: MPCWeights,
         dz = np.where(q>-P,(th/P)*(1+2*a*q),0.)
         return np.column_stack((eye,dz))
 
+    def cutting_plane_recovery(initial):
+        """Separable convex LP outer approximation, with numerical dual bound.
+
+        Decision variables [v (H), z, t (H)], t_j epigraph of interval cost.
+        The LP energy and power constraints are exact. Tangents to convex
+        costs and PCC powers are global lower bounds. Recover a feasible
+        original point by lifting z to the true peak at each LP solution.
+        """
+        from scipy.sparse import csr_matrix, hstack, vstack, eye as speye, diags
+        I = speye(H,format='csr')
+        zero = csr_matrix((H,H))
+        ones = csr_matrix(np.ones((H,1)))
+        zero1 = csr_matrix((H,1))
+        Ac = csr_matrix(A[:,:H])
+        rows = [hstack((Ac,zero1,zero),format='csr'),
+                hstack((-Ac,zero1,zero),format='csr')]
+        bounds_rhs = [np.full(H,cmax),np.full(H,-cmin)]
+        zmax = max(hist,0.,float(np.max(d))+P)/th
+        def interval_cost(v):
+            un,du,pn,exc = parts(np.r_[v,0.])
+            return (qe*exc**2+r*un**2)/H, (-2*qe*ratio*exc+2*r*un)*du/H, pn, -ratio*du
+        tmax = np.maximum(interval_cost(low)[0],interval_cost(high)[0])+1e-10
+        l = np.r_[low,hist/th,np.zeros(H)]
+        u = np.r_[high,zmax,tmax]
+        c = np.r_[np.zeros(H),1.,np.ones(H)]
+        best = x0.copy()
+        def lift(v):
+            v = np.clip(v,low,high)
+            x = np.r_[v,0.]
+            x[-1] = max(hist/th,0.,float(np.max(parts(x)[2])))
+            return x
+        def add(v):
+            f,df,p,dp = interval_cost(v)
+            rows.append(hstack((diags(df),zero1,-I),format='csr'))
+            bounds_rhs.append(df*v-f)
+            rows.append(hstack((diags(dp),-ones,zero),format='csr'))
+            bounds_rhs.append(dp*v-p)
+        # Endpoints and zero are valid tangent sites irrespective of SOC.
+        for v in (low,high,np.zeros(H)):
+            add(v)
+        for x in initial:
+            if np.isfinite(x).all():
+                y=lift(x[:-1])
+                add(y[:-1])
+                if constraint_violation(y)<=tol and obj(y)<obj(best): best=y
+        lower_bound = -np.inf
+        for k in range(1,61):
+            M=vstack(rows,format='csr'); rhs=np.concatenate(bounds_rhs)
+            lp=linprog(c,A_ub=M,b_ub=rhs,bounds=list(zip(l,u)),method='highs',
+                       options={'primal_feasibility_tolerance':1e-9,
+                                'dual_feasibility_tolerance':1e-9})
+            if not lp.success or not np.isfinite(lp.x).all():
+                return None,None,k
+            # Lagrangian lower bound from the LP multipliers, not its primal cost.
+            dual=np.minimum(np.asarray(lp.ineqlin.marginals),0.)
+            residual=c-M.T@dual
+            bound=float(rhs@dual+np.minimum(residual*l,residual*u).sum())
+            if not math.isfinite(bound): return None,None,k
+            lower_bound=max(lower_bound,bound)
+            y=lift(lp.x[:H])
+            if constraint_violation(y)<=tol and obj(y)<obj(best): best=y
+            gap=obj(best)-lower_bound
+            if -tol<=gap<=gap_tol:
+                from scipy.optimize import OptimizeResult
+                return OptimizeResult(x=best,fun=obj(best),success=True,status=0,nit=k,
+                                      message='convex LP outer approximation'),max(0.,gap),k
+            add(y[:-1])
+        return None,None,60
+
     def attempt(fun,jac,tolerance):
         return minimize(obj,x0,jac=grad,method='SLSQP',bounds=Bounds(lb,ub),
                         constraints=[linear,{'type':'ineq','fun':fun,'jac':jac}],
                         options={'ftol':tolerance,'maxiter':maxiter})
 
+    from scipy.optimize import OptimizeResult
     t0 = time.perf_counter()
-    opt = attempt(peak_constraint,peak_jac,ftol)
-    iterations = int(opt.nit)
-    recovery, gap = 'none', None
-    message = str(opt.message)
-    if not opt.success and opt.status == 8:
-        gap = recovery_certificate(opt.x)
-        if gap is not None:
-            recovery = 'status8_certified'
-        else:
-            retry = attempt(alternative_peak,alternative_jac,max(ftol,1e-8))
-            iterations += int(retry.nit)
-            message += '; equivalent peak retry: '+str(retry.message)
-            if retry.success or retry.status == 8:
-                gap = recovery_certificate(retry.x)
+    recovery, gap, rounds = 'none', None, 0
+    solver_path, initial_status = 'slsqp', None
+    # Exact optimum: historical peak lower bound attained and both other
+    # weighted terms vanish. Also exact if zero is the only feasible dispatch
+    # (no charge allowed and no stored energy above the effective lower bound).
+    zero_optimal = (float(np.max(d)) <= hist and (qe == 0 or float(np.max(d)) <= th))
+    zero_only = cmax == 0. and np.all(low >= 0.)
+    if zero_optimal or zero_only:
+        solver_path = 'analytic_zero'
+        message = 'Analytic optimum: zero dispatch attains objective lower bound' if zero_optimal else 'Analytic optimum: zero is only feasible dispatch'
+        opt = OptimizeResult(x=x0.copy(),fun=obj(x0),success=True,status=0,nit=0,message=message)
+        iterations = 0
+    else:
+        opt = attempt(peak_constraint,peak_jac,ftol)
+        initial_status = int(opt.status)
+        iterations = int(opt.nit)
+        message = str(opt.message)
+        # Every unsuccessful SLSQP termination (including status 4 and 9)
+        # is eligible: the original problem has a known feasible point x0.
+        # Invalid API inputs still raise before optimization; exceptions are
+        # not swallowed. A failed solver never supplies an uncertified action.
+        if not opt.success or constraint_violation(opt.x) > tol:
+            gap = recovery_certificate(opt.x)
             if gap is not None:
-                opt = retry
-                recovery = 'equivalent_peak_certified'
-        if gap is None:
-            raise MPCError(f'SLSQP recovery failed (no feasible near-optimal certificate): {message}')
-    elif not opt.success:
-        raise MPCError(f'SLSQP failed: {opt.message}')
+                recovery = 'status8_certified' if initial_status == 8 else 'other_status_certified'
+            else:
+                retry = attempt(alternative_peak,alternative_jac,max(ftol,1e-8))
+                iterations += int(retry.nit)
+                message += '; equivalent peak retry: '+str(retry.message)
+                gap = recovery_certificate(retry.x)
+                if gap is not None:
+                    opt = retry
+                    recovery = 'equivalent_peak_certified'
+                else:
+                    recovered,gap,rounds=cutting_plane_recovery([opt.x,retry.x])
+                    message += f'; convex LP recovery: {rounds} rounds'
+                    if recovered is None:
+                        raise MPCError(f'SLSQP and LP recovery failed (no feasible near-optimal certificate): {message}')
+                    opt=recovered
+                    recovery='lp_outer_certified'
+            solver_path = recovery
     runtime = time.perf_counter()-t0
     x = opt.x
     violation = constraint_violation(x)
@@ -264,4 +358,4 @@ def solve_mpc(net_forecast_kw, soc_pu, historical_peak_kw, weights: MPCWeights,
     for arr in (u,w,soc,pcc): arr.setflags(write=False)
     return MPCResult(u,w,soc,pcc,peak,cost,pterm,eterm,rterm,
                      float(dt*a*np.sum(u*u)),float(dt*np.sum(np.abs(u))),
-                     runtime,iterations,message,violation,adjustment,smin,smax,recovery,gap)
+                     runtime,iterations,message,violation,adjustment,smin,smax,recovery,gap,rounds,solver_path,initial_status)

@@ -125,6 +125,8 @@ class MPCTests(unittest.TestCase):
         with self.assertRaises(ValueError): MPCWeights(1,np.nan)
 
     def test_solver_failure_is_explicit(self):
-        with self.assertRaises(MPCError): solve_mpc([100,120],.6,0,self.weights,maxiter=1)
+        from scipy.optimize import OptimizeResult
+        with patch('mpc.linprog',return_value=OptimizeResult(success=False)):
+            with self.assertRaises(MPCError): solve_mpc([100,120],.6,0,self.weights,maxiter=1)
 
 if __name__=='__main__': unittest.main()
