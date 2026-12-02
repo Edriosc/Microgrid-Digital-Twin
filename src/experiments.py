@@ -114,8 +114,8 @@ def run_experiment(out, *, case=None, day=None, clean=None, model=None, steps=No
                    p_ref_kw=0.0, threshold_kw=None, reference_energy=None,
                    allow_test=False, url='http://localhost:1080', timeout=120.0,
                    plant_factory=PlecsInterface, proxy_factory=xmlrpc.client.ServerProxy,
-                   reactive=None):
-    """Run a fixed-reference or causal reactive policy; controllers never receive the real timeline.
+                   reactive=None, mpc=False, forecast_report=None):
+    """Run fixed, reactive or nominal MPC policy; controllers never receive the real timeline.
 
     Factories are injectable for tests without PLECS. A successful run closes
     only the copy it loaded; failures preserve all records and do not retry.
@@ -127,6 +127,15 @@ def run_experiment(out, *, case=None, day=None, clean=None, model=None, steps=No
         raise ValueError('Reference outside BESS limits')
     if not math.isfinite(timeout) or timeout <= 0:
         raise ValueError('Invalid timeout')
+    if mpc:
+        from mpc_control import THRESHOLD
+        if reactive is not None or p_ref_kw != 0:
+            raise ValueError("MPC is incompatible with another dispatch policy")
+        if threshold_kw is not None and threshold_kw != THRESHOLD:
+            raise ValueError("MPC threshold is frozen at 80 kW")
+        threshold_kw = THRESHOLD
+    elif forecast_report is not None:
+        raise ValueError("forecast_report requires MPC policy")
     if reactive is not None:
         if not isinstance(reactive, ReactiveConfig):
             raise TypeError('Expected ReactiveConfig')
@@ -169,17 +178,31 @@ def run_experiment(out, *, case=None, day=None, clean=None, model=None, steps=No
         plant_dir = out/'plant'
         copy_case(source, plant_dir)
         m, timeline = check_case(plant_dir, allow_test)
+        controller, mpc_meta = None, None
+        if mpc:
+            from mpc_control import load_controller
+            if m["split"] != "validation":
+                raise ValueError("MPC-03 permits only 2018")
+            controller, mpc_meta = load_controller(
+                m["start_utc"], clean or ROOT/"results/eda/clean_15min.csv",
+                forecast_report or ROOT/"results/forecast/adaptive_validation/forecast_report.json",
+                m["clean_sha256"])
+            controller.history.to_csv(out/"mpc_initial_history.csv", index_label="timestamp_utc")
+            mpc_meta["initial_history_sha256"] = sha256(out/"mpc_initial_history.csv")
         config = {'source_case': str(source.resolve()), 'model_path': str(plant_dir/(MODEL+'.plecs')),
                   'date': m['local_date'], 'split': m['split'], 'steps': n,
                   'case_intervals': m['intervals'], 'duration_sim_s': n*TS_SIM,
-                  'duration_energy_h': n*DT_H, 'policy': 'reactive' if reactive is not None else ('zero' if p_ref_kw == 0 else 'constant'),
+                  'duration_energy_h': n*DT_H, 'policy': 'mpc' if mpc else ('reactive' if reactive is not None else ('zero' if p_ref_kw == 0 else 'constant')),
                   'reactive_config': asdict(reactive) if reactive is not None else None,
                   'bess_model': asdict(reactive.quadratic_model()) if reactive is not None and reactive.energy_model == 'quadratic' else None,
-                  'p_ref_kw': None if reactive is not None else p_ref_kw, 'q_ref_var': 0, 'threshold_kw': threshold_kw,
+                  'p_ref_kw': None if (mpc or reactive is not None) else p_ref_kw, 'q_ref_var': 0, 'threshold_kw': threshold_kw,
                   'reference_energy': str(Path(reference_energy).resolve()) if reference_energy is not None else None,
                   'reference_sha256': sha256(out/'reference_energy.csv') if reference is not None else None,
                   'solver': {'Solver':'radau','AbsTol':1e-4,'RelTol':1e-5,'MaxStep':0.02,'Timeout':timeout},
                   'rpc_url': url, 'git': git_info()}
+        if mpc:
+            config['mpc_config'] = mpc_meta
+            config['bess_model'] = mpc_meta['bess_model']
         write_json(out/'experiment.json', config)
         proxy = proxy_factory(url, transport=NoRetryTransport())
         # A successful get means a model of that name is already open. Never
@@ -204,7 +227,11 @@ def run_experiment(out, *, case=None, day=None, clean=None, model=None, steps=No
             start_utc = datetime.fromisoformat(m['start_utc'])
             for k in range(n):
                 # The policy sees only the last completed boundary, not timeline.
-                decision = decide(observation, reactive) if reactive is not None else None
+                mpc_audit = {}
+                if controller is not None:
+                    decision, mpc_audit = controller.decide(observation)
+                else:
+                    decision = decide(observation, reactive) if reactive is not None else None
                 action = decision.p_ref_kw if decision is not None else p_ref_kw
                 if not math.isfinite(action) or abs(action) > P_MAX_KW:
                     raise ValueError('Policy returned an invalid reference')
@@ -214,6 +241,7 @@ def run_experiment(out, *, case=None, day=None, clean=None, model=None, steps=No
                 row = step.as_record()
                 if decision is not None:
                     row.update(decision_record(observation, decision))
+                row.update(mpc_audit)
                 # Profile comparison is post-action diagnostics only.
                 row['P_load_ideal_kW'] = float(timeline.iloc[k].load_kw)
                 row['P_PV_ideal_kW'] = float(timeline.iloc[k].pv_kw)
@@ -225,7 +253,7 @@ def run_experiment(out, *, case=None, day=None, clean=None, model=None, steps=No
                 timings.append(step.runtime_rpc_s)
                 status['completed_steps'] = k+1
                 write_json(out/'status.json', status)
-                if reactive is not None:
+                if reactive is not None or controller is not None:
                     observation = ControlObservation.from_sample(step.stop_s, step.final, start_utc, ALPHA)
                 print(f"{k+1}/{n} | t={step.stop_s:.0f}s | P_ref={action:+.3f} kW | PCC={row['P_PCC_avg_kW']:.3f} kW | SOC={row['SOC_pu']:.9f} | RPC={step.runtime_rpc_s:.2f}s", flush=True)
         df = read_steps(out/'steps.csv', out/'initial_sample.csv')
@@ -268,7 +296,8 @@ def main():
     p.add_argument('--model', type=Path)
     p.add_argument('--steps', type=int, help='Prefix of case, default complete local day')
     p.add_argument('--p-ref-kw', type=float, default=0.0, help='Constant active reference, default zero')
-    p.add_argument('--policy', choices=('fixed','reactive'), default='fixed')
+    p.add_argument('--policy', choices=('fixed','reactive','mpc'), default='fixed')
+    p.add_argument('--forecast-report', type=Path, help='FORECAST-02 report for frozen MPC policy')
     p.add_argument('--threshold-kw', type=float, help='Metric threshold; also control threshold for reactive')
     p.add_argument('--charge-mode', choices=('pv_only','grid_headroom'))
     p.add_argument('--energy-model', choices=('constant_efficiency','quadratic'),
@@ -295,10 +324,13 @@ def main():
             p.error(str(exc))
     elif any(x is not None for x in (a.charge_mode, a.eta_charge, a.eta_discharge, a.energy_model)):
         p.error('charge mode, energy model and efficiencies require reactive policy')
+    if a.forecast_report is not None and a.policy != 'mpc':
+        p.error('--forecast-report requires --policy mpc')
     report = run_experiment(a.out, case=a.case, day=a.date, clean=a.clean, model=a.model,
                             steps=a.steps, p_ref_kw=a.p_ref_kw, threshold_kw=a.threshold_kw,
                             reference_energy=a.reference_energy, allow_test=a.allow_test,
-                            url=a.url, timeout=a.timeout, reactive=reactive)
+                            url=a.url, timeout=a.timeout, reactive=reactive,
+                            mpc=a.policy == 'mpc', forecast_report=a.forecast_report)
     return 0 if report['approved'] else 1
 
 
