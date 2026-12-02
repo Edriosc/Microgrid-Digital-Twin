@@ -47,7 +47,7 @@ def git_info():
             'tracked_changes': git('status', '--porcelain', '--untracked-files=no'),
             'module_sha256': {p: sha256(Path(__file__).with_name(p)) for p in
                 ('experiments.py', 'plecs_interface.py', 'plecs_profiles.py', 'energy_metrics.py',
-                 'control_contract.py', 'reactive_control.py')}}
+                 'control_contract.py', 'reactive_control.py', 'bess_model.py')}}
 
 
 def check_case(case, allow_test=False):
@@ -174,6 +174,7 @@ def run_experiment(out, *, case=None, day=None, clean=None, model=None, steps=No
                   'case_intervals': m['intervals'], 'duration_sim_s': n*TS_SIM,
                   'duration_energy_h': n*DT_H, 'policy': 'reactive' if reactive is not None else ('zero' if p_ref_kw == 0 else 'constant'),
                   'reactive_config': asdict(reactive) if reactive is not None else None,
+                  'bess_model': asdict(reactive.quadratic_model()) if reactive is not None and reactive.energy_model == 'quadratic' else None,
                   'p_ref_kw': None if reactive is not None else p_ref_kw, 'q_ref_var': 0, 'threshold_kw': threshold_kw,
                   'reference_energy': str(Path(reference_energy).resolve()) if reference_energy is not None else None,
                   'reference_sha256': sha256(out/'reference_energy.csv') if reference is not None else None,
@@ -270,6 +271,8 @@ def main():
     p.add_argument('--policy', choices=('fixed','reactive'), default='fixed')
     p.add_argument('--threshold-kw', type=float, help='Metric threshold; also control threshold for reactive')
     p.add_argument('--charge-mode', choices=('pv_only','grid_headroom'))
+    p.add_argument('--energy-model', choices=('constant_efficiency','quadratic'),
+                   help='Reactive energy model; defaults to quadratic unless efficiencies are supplied')
     p.add_argument('--eta-charge', type=float)
     p.add_argument('--eta-discharge', type=float)
     p.add_argument('--reference-energy', type=Path, help='Headered trajectory, same profile/policy/horizon only')
@@ -282,11 +285,16 @@ def main():
         p.error('--clean/--model only valid with --date')
     reactive = None
     if a.policy == 'reactive':
-        if any(x is None for x in (a.threshold_kw, a.charge_mode, a.eta_charge, a.eta_discharge)):
-            p.error('reactive requires threshold, charge mode and both efficiencies')
-        reactive = ReactiveConfig(a.threshold_kw, a.charge_mode, a.eta_charge, a.eta_discharge)
-    elif any(x is not None for x in (a.charge_mode, a.eta_charge, a.eta_discharge)):
-        p.error('charge mode and efficiencies require reactive policy')
+        if a.threshold_kw is None or a.charge_mode is None:
+            p.error('reactive requires threshold and charge mode')
+        mode = a.energy_model or ('constant_efficiency' if a.eta_charge is not None or a.eta_discharge is not None else 'quadratic')
+        try:
+            reactive = ReactiveConfig(a.threshold_kw, a.charge_mode, a.eta_charge,
+                                      a.eta_discharge, energy_model=mode)
+        except ValueError as exc:
+            p.error(str(exc))
+    elif any(x is not None for x in (a.charge_mode, a.eta_charge, a.eta_discharge, a.energy_model)):
+        p.error('charge mode, energy model and efficiencies require reactive policy')
     report = run_experiment(a.out, case=a.case, day=a.date, clean=a.clean, model=a.model,
                             steps=a.steps, p_ref_kw=a.p_ref_kw, threshold_kw=a.threshold_kw,
                             reference_energy=a.reference_energy, allow_test=a.allow_test,
