@@ -1,0 +1,12 @@
+{
+  "intervals": 175296,
+  "valid": 175281,
+  "missing_by_column": {
+    "load_kw": 8,
+    "load_kvar": 8,
+    "pv_kw": 7
+  },
+  "tiny_pv_corrected": 1,
+  "physical_flags": 0,
+  "complete_local_days": 1821
+}

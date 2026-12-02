@@ -1,0 +1,4 @@
+split,size,sum
+test,35040,35033
+train,105216,105208
+validation,35040,35040
