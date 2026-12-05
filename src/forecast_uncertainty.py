@@ -94,12 +94,15 @@ class ResidualLibrary:
 
     def pool(self, issue_slot, horizon, high):
         """Exact local slot and predicted peak class; explicit fallback."""
-        same=self.eligible & (self.slots==issue_slot)
+        return self._pool(issue_slot, horizon, high, self.eligible)
+
+    def _pool(self, issue_slot, horizon, high, eligible):
+        same=eligible & (self.slots==issue_slot)
         regime=(self.peak_prefix[:,horizon-1]>=THRESHOLD_KW)==high
         for mask,label in ((same&regime,'slot_and_peak'),(same,'slot_only'),
-                           (self.eligible & (self.slots//24==issue_slot//24) & regime,'six_hour_and_peak'),
-                           (self.eligible & (self.slots//24==issue_slot//24),'six_hour_only'),
-                           (self.eligible,'global')):
+                           (eligible & (self.slots//24==issue_slot//24) & regime,'six_hour_and_peak'),
+                           (eligible & (self.slots//24==issue_slot//24),'six_hour_only'),
+                           (eligible,'global')):
             ids=np.flatnonzero(mask)
             if len(ids): return ids,label
         raise RuntimeError('No donors')
@@ -109,12 +112,42 @@ class ResidualLibrary:
         Same issue, horizon, seed and input -> identical donor. Do not call
         separately per policy; pass this same realization to both rollouts.
         """
+        return self._generate(nominal, seed=seed, eligible=self.eligible)
+
+    def generate_development(self, nominal, *, seed, episode_start):
+        """2018 development only: freeze donors to full windows ended by midnight.
+
+        The full library is validated as before; only the chronological prefix
+        is eligible. Never fall back to later donors if that prefix is empty.
+        The predictor weights were selected on 2018, so this is development,
+        not independent out-of-sample validation.
+        """
+        start=checked_time(episode_start)
+        local=start.tz_convert(TZ)
+        if local.year!=2018 or local!=local.normalize():
+            raise ValueError('Expected 2018 local midnight for development')
+        end=(local+pd.DateOffset(days=1)).tz_convert('UTC')
+        if not len(nominal): raise ValueError('Empty nominal forecast')
+        issue=checked_time(nominal['issue_utc'].iloc[0])
+        if not start<=issue<end or issue+len(nominal)*STEP>end:
+            raise ValueError('Development forecast outside episode')
+        eligible=self.eligible & (self.issues+96*STEP<=start)
+        if not eligible.any():
+            raise ValueError('No completed pre-episode residual windows')
+        result=self._generate(nominal,seed=seed,eligible=eligible,development_start=start)
+        return VirtualTrajectory(result.frame, dict(result.metadata,
+            sampling_mode='chronological_2018_development',
+            donor_cutoff_utc=start.isoformat(), eligible_donors=int(eligible.sum()),
+            donor_window_end_utc=(self.issues[result.metadata['donor_index']]+96*STEP).isoformat()))
+
+    def _generate(self, nominal, *, seed, eligible, development_start=None):
         if isinstance(seed,bool) or not isinstance(seed,(int,np.integer)) or seed<0:
             raise ValueError('Seed must be a nonnegative integer')
         h=len(nominal)
         if not 1<=h<=96: raise ValueError('Horizon must be 1..96')
         issue=checked_time(nominal['issue_utc'].iloc[0])
-        if issue<self.cutoff: raise ValueError('2018 library not available before 2019')
+        if development_start is None and issue<self.cutoff:
+            raise ValueError('2018 library not available before 2019')
         if not all(checked_time(t)==issue for t in nominal['issue_utc']): raise ValueError('Mixed issues')
         idx=pd.DatetimeIndex(nominal.index)
         expected=pd.date_range(issue,periods=h,freq=STEP)
@@ -125,7 +158,7 @@ class ResidualLibrary:
         net=v[:,0]-v[:,1]
         if 'net_kw' in nominal and not np.allclose(nominal.net_kw,net,rtol=0,atol=1e-9): raise ValueError('Invalid net forecast')
         high=bool(net.max()>=THRESHOLD_KW)
-        ids,level=self.pool(int(slot(pd.DatetimeIndex([issue]))[0]),h,high)
+        ids,level=self._pool(int(slot(pd.DatetimeIndex([issue]))[0]),h,high,eligible)
         # Stable per-issue draw; no mutable global RNG or policy-dependent seed.
         key=hashlib.sha256(f'{int(seed)}|{issue.isoformat()}|{h}'.encode()).digest()
         rng=np.random.default_rng(int.from_bytes(key[:16],'little'))
