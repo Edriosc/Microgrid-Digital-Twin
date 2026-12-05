@@ -4,9 +4,9 @@
 
 Proyecto de investigación del curso Control Avanzado de Micro-Redes, Universidad de Chile.
 
-**Estado al 5 de diciembre de 2026:** planta eléctrica, interfaz RPC, automatización, modelo energético del BESS, pronósticos causales, control reactivo y MPC implementados y probados. Gemelo energético, realizaciones virtuales causales, Monte Carlo emparejado y oráculos de referencia implementados. DT-08A: diagnóstico anual de 2018 completado. DT-08B: campaña Monte Carlo estratificada reducida en ejecución local, resultados pendientes. Supervisor definitivo, integración supervisada en PLECS y prueba independiente 2019 todavía pendientes.
+**Estado al 5 de diciembre de 2026:** planta eléctrica, interfaz RPC, automatización, modelo energético del BESS, pronósticos causales, control reactivo y MPC implementados y probados. Gemelo energético, realizaciones virtuales causales, Monte Carlo emparejado y oráculos de referencia implementados. DT-08A: diagnóstico anual de 2018 completado. DT-08B/08C, DT-09 y DT-10 completados. La evidencia de desarrollo favorece provisionalmente ocho escenarios exógenos con continuación MPC causal. SUP-01 (supervisor operativo), evaluación en lazo cerrado, integración supervisada en PLECS y prueba independiente 2019 todavía pendientes.
 
-**Rama activa:** `feature/tertiary-control`. Los módulos hasta DT-08A figuran en el árbol remoto verificado antes de esta actualización. DT-08B se entregó localmente; su publicación y validación de integración están pendientes. El documento ampliado de continuidad se mantiene fuera de GitHub.
+**Rama activa:** `feature/tertiary-control`. Los módulos y resúmenes hasta DT-10 figuran en el árbol remoto (commit 0b47076, Test DT10). El documento ampliado de continuidad se mantiene fuera de GitHub.
 
 ## 1. Objetivo y alcance
 
@@ -25,7 +25,7 @@ flowchart TD
     P -->|Medición y SOC| M["MPC"]
     F --> M
     F --> U["Generador de residuos empíricos"]
-    U -->|Una trayectoria perturbada| G["Gemelo energético"]
+    U -->|Hasta 8 escenarios perturbados| G["Gemelo energético: continuación MPC causal"]
     P -->|SOC y peak histórico| G
     R -->|Acción candidata| G
     M -->|Acción candidata e historial| G
@@ -36,7 +36,7 @@ flowchart TD
     P --> E["Registro y evaluación"]
 ```
 
-La selección del supervisor sigue pendiente. En las pruebas actuales se aplica directamente la política de referencia. El futuro real nunca es entrada de un controlador ni del gemelo operativo. Cada intervalo virtual se decide antes de revelar sus potencias; la medición completada actualiza el predictor. En Monte Carlo, ambas acciones iniciales se evalúan con la misma trayectoria perturbada y las mismas selecciones futuras de controlador por par. La aleatoriedad se limita a la evaluación virtual. No se compromete una secuencia de acciones futura; se ejecutará solo la consigna elegida para el siguiente intervalo.
+La selección del supervisor sigue pendiente. En las pruebas actuales se aplica directamente la política de referencia. El futuro real nunca es entrada de un controlador ni del gemelo operativo. Cada intervalo virtual se decide antes de revelar sus potencias; la medición completada actualiza el predictor. En el diseño provisional seleccionado tras DT-10, ambas acciones iniciales se evalúan sobre los mismos escenarios exógenos, con estados e historiales propios y continuación MPC causal desde k+1. Se promedian los peaks de cada rama. El Monte Carlo Bernoulli se conserva como antecedente experimental, no como componente obligatorio del supervisor. No se compromete una secuencia de acciones futura; se ejecutará solo la consigna elegida para el siguiente intervalo.
 
 ## 3. Planta de referencia
 
@@ -101,8 +101,10 @@ El EDA genera `results/eda/clean_15min.csv` y archivos de auditoría; el dimensi
 | DT-04–06 | Monte Carlo emparejado, sensibilidad preliminar a N y p, diagnóstico en casos particulares. |
 | DT-07 | Oráculo independiente con conocimiento perfecto, dos restricciones de carga. |
 | DT-08A | Screening anual de ambos oráculos completado: 365 días. |
-| DT-08B | Muestreo y campaña implementados localmente; campaña reducida en ejecución, análisis pendiente. |
-| DT-08C, SUP-01–03, EXP-01 | Pendientes. |
+| DT-08B/08C | Campaña reducida y análisis ponderado completados; Bernoulli no mejora siempre MPC. |
+| DT-09 | Evaluación multiescenario óptima completada; S=8 seleccionado provisionalmente. |
+| DT-10 | Evaluación multiescenario causal completada; continuación MPC favorecida. |
+| SUP-01–03, EXP-01 | Pendientes. |
 
 ### Modelo energético y control
 
@@ -126,7 +128,7 @@ Restricciones: z≥d_hat[j]−u[j], z≥max(0,peak_hist), u[j] entre −min(50,m
 
 ### Resultados de referencia en 2018
 
-365 días independientes, reinicio diario SOC=.60 y mismos perfiles. Simulación energética:
+365 jornadas simuladas separadamente, reinicio diario SOC=.60 y mismos perfiles. Simulación energética:
 
 | Indicador | Baseline | Reactivo | MPC |
 |---|---:|---:|---:|
@@ -167,7 +169,7 @@ El predictor elegido es `daily_adaptive`. Para cada señal, en la frontera k y j
 
 Lambda carga=.97, FV=.91; calibración temporal dentro de 2015–17, selección de método en 2018. Rezagos exactos en UTC, perfil histórico congelado como respaldo, 97 intervalos de historia. Pronóstico intradiario cada 15 min; no se emite únicamente a medianoche. Primera consigna cero cuando no existe observación de la planta. Valores FV negativos pequeños se conservan en el registro de mediciones y se truncan solo al alimentar predictor.
 
-FORECAST-03 construyó 34.945 ventanas completas de residuos conjuntos carga/FV de 2018 (real−nominal, 96 leads). El generador selecciona una ventana condicionada por hora local de emisión y régimen de peak nominal, con niveles de respaldo; usa clipping físico de carga y FV. En desarrollo 2018 solo se permiten ventanas completas terminadas antes del inicio local de la jornada (DT-03); no se recurre a donantes futuros. En 2019 podrá usarse la biblioteca 2018 congelada, una vez habilitado el test final. Una perturbación por decisión; varias semillas en diagnóstico no significan multiescenario operacional.
+FORECAST-03 construyó 34.945 ventanas completas de residuos conjuntos carga/FV de 2018 (real−nominal, 96 leads). El generador selecciona una ventana condicionada por hora local de emisión y régimen de peak nominal, con niveles de respaldo; usa clipping físico de carga y FV. En desarrollo 2018 solo se permiten ventanas completas terminadas antes del inicio local de la jornada (DT-03); no se recurre a donantes futuros. En 2019 podrá usarse la biblioteca 2018 congelada, una vez habilitado el test final. DT-09 amplió el diseño a escenarios anidados de donantes distintos (seed42 primero; semillas sucesivas deterministas, rechazo de duplicados). Se conserva el pool condicionado y cronológico; si tiene menos de S donantes se agota sin ampliar a datos futuros. DT-10 evaluó continuaciones causales sobre los mismos escenarios. SUP-01 propone hasta ocho escenarios por decisión.
 
 ## 8. Gemelo, Monte Carlo y oráculo
 
@@ -185,11 +187,49 @@ Oráculo histórico con restricción FV, condiciones de acciones distintas: 3.59
 
 En condiciones comunes, regret medio de selección respecto del oráculo histórico FV: siempre MPC 0,0533 kW, oráculo virtual (MPC en empates) 0,1393 kW, siempre reactivo 1,1915 kW, regla conservadora 1,2180 kW. El gemelo aún no demuestra aportar valor suficiente frente a siempre MPC. La frecuencia de preferencia reactiva aumenta en condiciones críticas de mayor MAE nominal (asociación descriptiva sensible a la restricción de carga); no demuestra causalidad ni superioridad en lazo cerrado.
 
-### DT-08B/08C: campaña actual
+### DT-08B/08C: campaña estratificada completada
 
-Muestreo en dos etapas: mes, día y franja horaria ocupada dentro de día. Probabilidades de inclusión y pesos inversos; no seleccionar por preferencia o regret del oráculo. La campaña original (480 estados, 3 semillas, N16) se redujo por costo computacional. Diseño reducido: 60 días, 239 estados esperados, una perturbación seed42, N8 para p=.5 y un par por p=0 y p=1; 4.780 trayectorias. Resultado aún pendiente. Los prefijos cronológicos de la campaña original no representan el año.
+239 estados de 60 jornadas (5/mes), población elegible 10.939, pesos inversos de inclusión por día y franja horaria. Una perturbación seed42, N8 pares Bernoulli p=.5 y un par por p=0 y p=1: 4.780 trayectorias. DT08B-v2 corrigió la discrepancia numérica del caso 168 congelando las acciones iniciales de DT08A para evaluación retrospectiva: 167 checkpoints auditados y 72 nuevos, error máximo de referencia migrada 1,59e-13 kW. Conservar `migration_v1_to_v2.json`.
 
-Comparar selectores puros, continuación MPC/reactiva, Bernoulli, virtual óptimo y referencias siempre MPC/reactivo/conservador. Analizar por separado error de continuación (delta_MC−delta_virtual) y de escenario (delta_virtual−delta_histórico); regret de selección, concordancia, efecto y coste computacional. Usar ponderación de muestreo y considerar dependencia temporal por bloques/días, no inferencia iid sobre filas, modos ni pares. El oráculo histórico se usa exclusivamente en diagnóstico retrospectivo.
+Regret ponderado histórico FV [kW]: siempre MPC 0,107948; Bernoulli 0,190598; continuación reactiva 0,114334; políticas puras 0,115773; continuación MPC 0,184128; oráculo virtual de una perturbación 0,252082. Bernoulli no identificó ninguna de las 24 preferencias históricas reactivas resueltas. No se justifica aumentar N de secuencias de control; explorar incertidumbre física. Separar error de continuación (delta_MC−delta_virtual) y de escenario (delta_virtual−delta_histórico).
+
+### DT-09: multiescenario con continuación óptima
+
+`twin_multiscenario.py`: misma muestra y acciones iniciales, nominal y prefijos anidados S=1,4,8,16,32. 6.832 perturbaciones + 239 nominales, 28.284 resoluciones de oráculo (dos modos y dos acciones). 50 estados tienen menos de 32 donantes. El oráculo conoce el futuro hipotético y solo sirve para diagnóstico.
+
+| S | Regret FV [kW] | Regret relajado [kW] |
+|---:|---:|---:|
+| Siempre MPC | 0,107948 | 0,098395 |
+| Nominal | 0,107948 | 0,098743 |
+| 1 | 0,252082 | 0,109735 |
+| 4 | 0,067356 | 0,057681 |
+| 8 | 0,019148 | 0,009475 |
+| 16 | 0,019151 | 0,009475 |
+| 32 | 0,019151 | 0,009475 |
+
+S8 reduce descriptivamente el regret FV 82,26%, con 11 sustituciones beneficiosas, 1 perjudicial y 30 neutrales. IC95% exploratorio del incremento vs siempre MPC aproximadamente [-0,1744; -0,0118] kW (bootstrap por jornadas dentro de mes, 20.000 réplicas). No hay mejora material con S16/32.
+
+### DT-10: multiescenario con continuación causal
+
+`twin_causal_multiscenario.py`: mismos estados y prefijos S=1,4,8. Ramas MM, MR, RM, RR (primera letra acción inicial, segunda política desde k+1). 1.879 escenarios efectivos; 7.516 trayectorias (956 recuperadas de DT08B seed42 y 6.560 nuevas), 114.590 nuevas optimizaciones MPC. Los hashes de DT09 y métricas DT08B coinciden con config DT10; residual máximo 1,01e-13 kWh. Tiempo acumulado de nuevas simulaciones 1.805,94 s (30,10 min; no wall time completo).
+
+| Estrategia | Regret FV S=1 | S=4 | S=8 | Regret relajado S=8 |
+|---|---:|---:|---:|---:|
+| Siempre MPC | 0,107948 | 0,107948 | 0,107948 | 0,098395 |
+| Puras (MM vs RR) | 0,115773 | 0,113430 | 0,102030 | 0,092477 |
+| Continuación reactiva (MR vs RR) | 0,114334 | 0,120200 | 0,103401 | 0,093848 |
+| Continuación MPC (MM vs RM) | 0,184128 | 0,210898 | 0,032783 | 0,023104 |
+| Oráculo DT09 | 0,252082 | 0,067356 | 0,019148 | 0,009475 |
+
+Regret en kW, media ponderada por estado. La continuación MPC S8 reduce regret FV 69,63% y relajado 76,52%. Selecciona R en 30/239 estados (13,316% ponderado): 6 beneficiosos, 2 perjudiciales y 22 neutrales respecto de FV. Incremento ponderado −0,075165 kW; IC95% exploratorio aproximadamente [-0,160; +0,002] kW, bootstrap por día dentro de mes. Incluye cero, y la mejora está concentrada en dos fechas de noviembre. No demuestra superioridad estadística ni reducción equivalente del peak diario. Las condiciones fuente son de MPC/R, no del supervisor. S8 se seleccionó en desarrollo; no en holdout.
+
+### Diseño provisional SUP-01 (pendiente de implementación)
+
+En cada frontera k, sincronizar SOC y peak histórico, calcular ambas referencias causales una sola vez y avanzar historial MPC aunque se elija R. Omitir rollouts si las consignas coinciden dentro de tolerancia (DT08A: 84,34% con 1e-9 kW); primera frontera sin observación: cero. Generar hasta 8 escenarios conjuntos distintos. Para cada escenario, simular dos ramas con primera acción M/R fija y continuación exclusivamente MPC causal. El MPC virtual observa solo intervalos completados. No Bernoulli ni oráculo operativo.
+
+`Q_i = mean_s max(peak_hist, max_j P_PCC[i,s,j], 0)` para i=M,R, H=min(96, intervalos restantes). Seleccionar R si Q_M−Q_R > 1e-7 kW (tolerancia DT10); de otro modo M. Sin margen adicional inicialmente. Aplicar solo la referencia elegida. Si no hay donantes cronológicos, respaldo MPC explícito y registrado propuesto, pendiente de prueba. No leer CSV de oráculos, estados muestreados, acciones congeladas ni errores efectivos como entradas operacionales. Para 2019 habilitar biblioteca 2018 congelada tras cerrar diseño.
+
+El regret histórico mide la elección inicial bajo continuación clarividente, no el desempeño en lazo cerrado. No sumar regrets por intervalo para predecir peak diario. Validar jornadas completas.
 
 ## 9. Reproducción y ejecución
 
@@ -202,13 +242,19 @@ python -m unittest discover -s src/tests -p "test_twin*.py" -v
 # DT-08A anual (ya completado; solo reproducir en ruta nueva si corresponde)
 python src/twin_screening.py --all-days --seed 42 --out results/digital_twin/DT08A_annual
 
-# DT-08B: campaña reducida vigente, requiere módulos entregados localmente
+# DT-08B: campaña reducida completada, versión v2
 python src/twin_campaign.py --screening results/digital_twin/DT08A_annual --days-per-month 5 --states-per-day 4 --n 8 --seed 42 --policy-seed 42 --scenario-seed 42 --out results/digital_twin/DT08B_reduced
+
+# DT-09 (completado)
+python src/twin_multiscenario.py --screening results/digital_twin/DT08A_annual --campaign results/digital_twin/DT08B_reduced --max-scenarios 32 --out results/digital_twin/DT09_campaign
+
+# DT-10 (completado, incluye las tres continuaciones)
+python src/twin_causal_multiscenario.py --screening results/digital_twin/DT08A_annual --campaign results/digital_twin/DT08B_reduced --multiscenario results/digital_twin/DT09_campaign --max-scenarios 8 --out results/digital_twin/DT10_campaign
 ```
 
-Para reanudar agregar `--resume` al mismo comando con idénticos parámetros, rutas y hashes. Se guardan checkpoints por estado/semilla; los agregados se generan al finalizar. No reanudar la campaña original con parámetros reducidos.
+Para reanudar agregar `--resume` al mismo comando con idénticos parámetros, rutas y hashes. Se guardan checkpoints por estado/semilla; los agregados se generan al finalizar. No reanudar la campaña original con parámetros reducidos. DT08B-v1 solo se migra mediante el parche v2 y --resume --migrate-v1; la campaña entregada ya está migrada.
 
-DT08A produce `boundaries.csv`, `oracles.csv`, `coverage.csv`, `summary.csv`, `daily_source_metrics.csv`, `config.json`. DT08B produce `samples.csv`, `sampling_coverage.csv`, `evaluations.csv`, `paired_differences.csv`, `metrics.csv`, `summary.csv`, `config.json`, `cases/`. No se necesita PLECS.
+DT08A produce `boundaries.csv`, `oracles.csv`, `coverage.csv`, `summary.csv`, `daily_source_metrics.csv`, `config.json`. DT08B produce `samples.csv`, `sampling_coverage.csv`, `evaluations.csv`, `paired_differences.csv`, `metrics.csv`, `summary.csv`, `config.json`, `cases/`. DT09: `scenarios.csv`, `decisions.csv`, `samples.csv`, `references.csv`, `summary.csv`, `config.json`, `cases/`. DT10: `rollouts.csv`, `decisions.csv`, `samples.csv`, `summary.csv`, `config.json`, `cases/`. No se necesita PLECS.
 
 Para ensayos eléctricos usar PLECS Standalone con XML-RPC localhost:1080 activo y un único runner. Ejemplos históricos (cambiar rutas al repetir):
 
@@ -221,9 +267,7 @@ python src/experiments.py --date 2018-02-01 --policy reactive --energy-model qua
 
 | Etapa | Entregable |
 |---|---|
-| DT-08B | Terminar campaña reducida y verificar resultados/coverage. |
-| DT-08C | Análisis ponderado, incertidumbre temporal, comparación y selección de arquitectura sin asumir superioridad MC. |
-| SUP-01 | Definir selector, costo y desempate justificados; omitir rollouts si las acciones coinciden; mantener historial MPC causal. |
+| SUP-01 | Implementar selector S8 con continuación MPC causal; pruebas de causalidad, sincronización, empates, donantes, respaldo y registro. |
 | SUP-02 | Evaluación energética en lazo cerrado con jornadas completas y referencias simples. |
 | SUP-03 | Integrar supervisor en RPC/PLECS y validar registros, continuidad y restricciones. |
 | EXP-01 | Congelar diseño y evaluar fuera de muestra 2019, tratar faltantes/DST y reportar resultados/limitaciones. |
@@ -264,8 +308,10 @@ src/
   twin_monte_carlo.py
   twin_oracle.py
   twin_screening.py
-  twin_sampling.py            # DT08B: entrega local
-  twin_campaign.py            # DT08B: entrega local
+  twin_sampling.py
+  twin_campaign.py            # DT08B v2
+  twin_multiscenario.py       # DT09
+  twin_causal_multiscenario.py # DT10
   tests/
 results/
   eda/
@@ -278,4 +324,4 @@ requirements.txt
 README.md
 ```
 
-**Próximo paso:** recibir los resultados de DT08B_reduced y desarrollar DT-08C. No repetir etapas validadas sin regresión justificada; no subir el documento privado de contexto; no fusionar ni reescribir main sin revisión.
+**Próximo paso:** SUP-01, implementar el supervisor con hasta ocho escenarios y continuación MPC causal, seguido de SUP-02 en lazo cerrado. No repetir DT08B, DT09 ni DT10. No repetir etapas validadas sin regresión justificada; no subir el documento privado de contexto; no fusionar ni reescribir main sin revisión.
