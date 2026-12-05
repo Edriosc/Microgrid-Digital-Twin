@@ -15,7 +15,7 @@ import time
 import numpy as np
 import pandas as pd
 
-from control_contract import ControlObservation
+from control_contract import ControlObservation, ControlDecision
 from digital_twin import EnergyTwin, TwinState
 from forecasting import STEP, SIGNALS, TZ, utc_grid, issue_time
 from forecast_uncertainty import ResidualLibrary, VirtualTrajectory
@@ -146,13 +146,17 @@ class MonteCarloEvaluation:
 
 
 def evaluate_monte_carlo(controller, observation, trajectory, *, n, p=.5,
-                         policy_seed=42, weights=ScoreWeights(), initial_state=None):
+                         policy_seed=42, weights=ScoreWeights(), initial_state=None,
+                         recorded_first_refs=None):
     """Evaluate two first actions with N common Bernoulli continuations each.
 
     A single scenario is fixed. The MPC forecast is still nominal and updated
     from past virtual measurements. No first-action selection is applied here.
     Horizon may be shorter than the day's remainder for testing; the MPC
     retains its original prediction horizon. Identical actions are not pruned.
+    recorded_first_refs=(MPC, reactive) is ONLY for offline replay of an
+    already frozen causal decision pair. Neither reference is reoptimized.
+    The normal operational API is unchanged; all later MPC solves are live.
     """
     start_time=time.perf_counter()
     nominal=nominal_at_boundary(controller,observation)
@@ -181,15 +185,44 @@ def evaluate_monte_carlo(controller, observation, trajectory, *, n, p=.5,
     seq=bernoulli_sequences(n,len(idx),p,policy_seed)
     # Compute candidate commands once before reading the first interval.
     advanced=_clone(controller)
-    m_action,m_audit=advanced.decide(observation)
-    r_action=decide(observation,REACTIVE)
+    if recorded_first_refs is None:
+        m_action,m_audit=advanced.decide(observation)
+        r_action=decide(observation,REACTIVE)
+        solves=int(controller.k>0)
+    else:
+        if controller.k<=0 or len(recorded_first_refs)!=2:
+            raise ValueError('Recorded references require a completed boundary and two commands')
+        m,r=map(float,recorded_first_refs)
+        r_live=decide(observation,REACTIVE)
+        if not np.isfinite([m,r]).all() or abs(r-r_live.p_ref_kw)>1e-7:
+            raise ValueError('Invalid recorded references / reactive mismatch')
+        for u in (m,r):
+            if abs(twin.model.limit_reference(u,state.soc_pu)-u)>1e-7:
+                raise ValueError('Recorded reference outside feasible bounds')
+        # Exactly the same completed history update as decide(), without
+        # recomputing a frozen action. Nothing about the future is observed.
+        _advance_reactive(advanced,observation)
+        m_action=ControlDecision(m,'recorded_DT08A_mpc')
+        r_action=ControlDecision(r,r_live.reason)
+        m_audit=dict(mpc_issue_utc=nominal.index[0].isoformat(),mpc_horizon=len(nominal),
+            mpc_history_last_utc=advanced.history.index[-1].isoformat(),
+            mpc_history_valid=int(advanced.history.notna().all(axis=1).sum()),
+            mpc_observed_load_avg_kw=observation.p_load_avg_kw,
+            mpc_observed_pv_avg_kw=observation.p_pv_avg_kw,
+            mpc_pv_floor_kw=max(0.,-observation.p_pv_avg_kw),
+            mpc_forecast_load_kw=float(nominal.load_kw.iloc[0]),
+            mpc_forecast_pv_kw=float(nominal.pv_kw.iloc[0]),
+            mpc_forecast_net_kw=float(nominal.net_kw.iloc[0]),
+            mpc_fallback_points=int(nominal.used_profile_fallback.sum()),
+            mpc_solver_path='recorded_DT08A_no_solve',mpc_solver_runtime_s=0.,
+            mpc_solver_iterations=0)
+        solves=0
     if controller.k:
         if m_audit['mpc_horizon']!=len(nominal) or m_audit['mpc_fallback_points']!=int(nominal.used_profile_fallback.sum()):
             raise RuntimeError('MPC / twin nominal mismatch')
         for signal in ('load_kw','pv_kw','net_kw'):
             if not np.isclose(m_audit['mpc_forecast_'+signal],nominal[signal].iloc[0],atol=1e-9,rtol=0):
                 raise RuntimeError('MPC / twin nominal mismatch')
-    solves=int(controller.k>0)
     first={}
     for label,action,audit in (('mpc',m_action,m_audit),('reactive',r_action,None)):
         transition=twin.step(state,action.p_ref_kw,*values[0])
