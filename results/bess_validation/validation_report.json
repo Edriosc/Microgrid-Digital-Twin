@@ -1,0 +1,16 @@
+{
+  "coefficient_kw_inverse": 0.0006098708061170931,
+  "dt_h": 0.25,
+  "capacity_kwh": 100.0,
+  "max_error_tolerance_wh": 20.0,
+  "n": 6,
+  "quadratic": {
+    "rmse_wh": 1.4242458464354355,
+    "max_abs_error_wh": 2.4777726862872385
+  },
+  "eta95": {
+    "rmse_wh": 195.36639887769027,
+    "max_abs_error_wh": 279.95898975076904
+  },
+  "approved": true
+}

@@ -1,0 +1,76 @@
+{
+  "coefficient_kw_inverse": 0.0006098708061170931,
+  "max_one_step_tolerance_wh": 20.0,
+  "runs": [
+    {
+      "run": "results\\causal_tests\\causal03\\original",
+      "intervals": 3,
+      "measured_power": {
+        "rmse_one_step_wh": 0.13023145288546392,
+        "max_one_step_wh": 0.1974123628345481,
+        "max_cumulative_wh": 0.2999775642664737,
+        "final_error_wh": 0.2999775642664737
+      },
+      "reference_power": {
+        "rmse_one_step_wh": 0.11214392556111481,
+        "max_one_step_wh": 0.1227998092101501,
+        "max_cumulative_wh": 0.1227998092101501,
+        "final_error_wh": 0.10185045173916052
+      },
+      "approved": true
+    },
+    {
+      "run": "results\\causal_tests\\causal03\\variant",
+      "intervals": 3,
+      "measured_power": {
+        "rmse_one_step_wh": 0.11642685511170182,
+        "max_one_step_wh": 0.1974123628345481,
+        "max_cumulative_wh": 0.1974123628345481,
+        "final_error_wh": 0.15528917258755826
+      },
+      "reference_power": {
+        "rmse_one_step_wh": 0.15712306346840982,
+        "max_one_step_wh": 0.2159349624331064,
+        "max_cumulative_wh": 0.20428941575056925,
+        "final_error_wh": -0.20428941575056925
+      },
+      "approved": true
+    },
+    {
+      "run": "results\\experiments\\causal04_charge",
+      "intervals": 4,
+      "measured_power": {
+        "rmse_one_step_wh": 0.2443391803395816,
+        "max_one_step_wh": 0.4381937795283619,
+        "max_cumulative_wh": 0.7573039770059076,
+        "final_error_wh": 0.7573039770059076
+      },
+      "reference_power": {
+        "rmse_one_step_wh": 0.45112065755043157,
+        "max_one_step_wh": 0.889613877286255,
+        "max_cumulative_wh": 1.1256824954508637,
+        "final_error_wh": 1.1256824954508637
+      },
+      "approved": true
+    },
+    {
+      "run": "results\\causal_tests\\causal05\\run",
+      "intervals": 5,
+      "measured_power": {
+        "rmse_one_step_wh": 0.17132945598767038,
+        "max_one_step_wh": 0.27083102432934325,
+        "max_cumulative_wh": 0.7245983741466233,
+        "final_error_wh": 0.6857414533212314
+      },
+      "reference_power": {
+        "rmse_one_step_wh": 0.2251561190218724,
+        "max_one_step_wh": 0.41430274445586335,
+        "max_cumulative_wh": 0.7937204390628949,
+        "final_error_wh": 0.6099865855313524
+      },
+      "approved": true
+    }
+  ],
+  "approved": true,
+  "notes": "Reference-driven and cumulative errors are diagnostic only. No refit. Tests reuse short functional runs, not daily or final holdout validation."
+}

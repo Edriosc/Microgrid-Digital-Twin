@@ -1,0 +1,3 @@
+case,split,configuration,mode,threshold_kw,local_date,intervals,duration_h,baseline_peak_kw,peak_kw,peak_reduction_kw,import_kwh,export_kwh,throughput_kwh,grid_charge_kwh,loss_kwh,soc_final_pu,terminal_delta_kwh,terminal_deficit_kwh,terminal_surplus_kwh,exceedance_kwh
+representative,validation,pv_only_80,pv_only,80.0,2018-02-01,96,24.0,101.056,97.48,3.576000000000008,1366.834876475476,0.0,39.49612352452403,0.0,0.4038764754759583,0.201,-39.9,39.9,0.0,22.103376475475955
+worst_peak,validation,pv_only_80,pv_only,80.0,2018-12-05,96,24.0,113.858,113.858,0.0,1756.4265626733145,0.0,39.54368732668577,0.0,0.3563126733142367,0.201,-39.9,39.9,0.0,163.82556267331424

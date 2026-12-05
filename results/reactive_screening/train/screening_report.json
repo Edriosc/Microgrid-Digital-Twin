@@ -1,0 +1,49 @@
+{
+  "split": "train",
+  "complete_days": 1093,
+  "excluded_days": 3,
+  "intervals": 104928,
+  "initial_soc_pu": 0.6,
+  "delay_intervals": 1,
+  "first_action_kw": 0.0,
+  "dt_h": 0.25,
+  "alpha": 60.0,
+  "bess_model": {
+    "capacity_kwh": 100.0,
+    "power_max_kw": 50.0,
+    "loss_coeff_kw_inv": 0.0006098708061170931,
+    "soc_physical_min": 0.2,
+    "soc_physical_max": 0.9,
+    "soc_min": 0.201,
+    "soc_max": 0.899,
+    "dt_h": 0.25
+  },
+  "thresholds_kw": [
+    40.0,
+    50.0,
+    60.0,
+    70.0,
+    80.0,
+    90.0,
+    100.0
+  ],
+  "modes": [
+    "pv_only",
+    "grid_headroom"
+  ],
+  "input_sha256": "a9465fd525275e45d7b209d62de31e45c5846a7e5228ca9b34d9a623b6be2d77",
+  "source_sha256": {
+    "reactive_screening.py": "d23fcc528f195f058b2efba76ceac061594182f8e38ad3a93b602edd0e2bd0c7",
+    "reactive_control.py": "3f79a7eed2d4895521c25679f082aaa612dec51218d526917dfbb297df075d3d",
+    "bess_model.py": "c645ffbad8e5036b7eb5fbc6bf198a3966f138c87e06c2b50008b6df27d02d21",
+    "control_contract.py": "1534d8c2fc981d2ecc25f5d4985a7244f97eb1e47944be5524b2d570f2eacfc8"
+  },
+  "limitations": [
+    "Independent daily episodes; same initial SOC; no terminal SOC constraint.",
+    "Terminal energy imbalance reported, not a physical recharge or export.",
+    "Ideal load/PV and BESS tracking; no electrical startup or idle losses.",
+    "First decision zero, then previous interval observation only.",
+    "Pareto flag is diagnostic: p95 daily peak, throughput and absolute terminal imbalance; baseline included.",
+    "Exceedance depends on candidate threshold; not directly comparable between thresholds."
+  ]
+}

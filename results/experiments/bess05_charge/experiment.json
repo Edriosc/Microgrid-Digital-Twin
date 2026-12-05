@@ -1,0 +1,60 @@
+{
+  "source_case": "C:\\Users\\eduar\\Documents\\Repositorios\\Migrogrid-Digital-Twin\\results\\experiments\\bess05_charge\\generated\\2018-01-15",
+  "model_path": "C:\\Users\\eduar\\Documents\\Repositorios\\Migrogrid-Digital-Twin\\results\\experiments\\bess05_charge\\plant\\Micro-grid.plecs",
+  "date": "2018-01-15",
+  "split": "validation",
+  "steps": 5,
+  "case_intervals": 96,
+  "duration_sim_s": 75.0,
+  "duration_energy_h": 1.25,
+  "policy": "reactive",
+  "reactive_config": {
+    "threshold_kw": 100.0,
+    "charge_mode": "grid_headroom",
+    "eta_charge": null,
+    "eta_discharge": null,
+    "capacity_kwh": 100.0,
+    "power_kw": 50.0,
+    "soc_min": 0.2,
+    "soc_max": 0.9,
+    "dt_h": 0.25,
+    "energy_model": "quadratic"
+  },
+  "bess_model": {
+    "capacity_kwh": 100.0,
+    "power_max_kw": 50.0,
+    "loss_coeff_kw_inv": 0.0006098708061170931,
+    "soc_physical_min": 0.2,
+    "soc_physical_max": 0.9,
+    "soc_min": 0.201,
+    "soc_max": 0.899,
+    "dt_h": 0.25
+  },
+  "p_ref_kw": null,
+  "q_ref_var": 0,
+  "threshold_kw": 100.0,
+  "reference_energy": null,
+  "reference_sha256": null,
+  "solver": {
+    "Solver": "radau",
+    "AbsTol": 0.0001,
+    "RelTol": 1e-05,
+    "MaxStep": 0.02,
+    "Timeout": 120.0
+  },
+  "rpc_url": "http://localhost:1080",
+  "git": {
+    "commit": "0a62330ff89074077529c0ae3ba3bc79ae715185",
+    "branch": "feature/tertiary-control",
+    "tracked_changes": "",
+    "module_sha256": {
+      "experiments.py": "3a7ae705e2492777c12a195eb201a7a5681e8154b09f6c20df0a357e654a34c4",
+      "plecs_interface.py": "550621900aa046944e53b9cf9fcbce05457aac3d800945ef1b7b7d2e1e9e9c0e",
+      "plecs_profiles.py": "047f390c7d102c2d3964ac56b75b95292619948d947993358da9e8f694f1deae",
+      "energy_metrics.py": "30ea8ea20d53969ea125de650a342f6b9092564d20f3333da8cb1d27eb6e4f1f",
+      "control_contract.py": "1534d8c2fc981d2ecc25f5d4985a7244f97eb1e47944be5524b2d570f2eacfc8",
+      "reactive_control.py": "3f79a7eed2d4895521c25679f082aaa612dec51218d526917dfbb297df075d3d",
+      "bess_model.py": "c645ffbad8e5036b7eb5fbc6bf198a3966f138c87e06c2b50008b6df27d02d21"
+    }
+  }
+}

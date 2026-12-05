@@ -1,0 +1,14 @@
+signal,max_abs_error,limit,passed
+E_import_kWh,0.0,0.01,True
+E_export_kWh,0.0,0.01,True
+E_PV_kWh,0.0,0.01,True
+E_discharge_kWh,0.0,0.01,True
+E_charge_kWh,0.0,0.01,True
+E_load_kWh,0.0,0.01,True
+P_PCC_avg_kW,0.0,0.01,True
+P_PV_avg_kW,0.0,0.01,True
+P_BESS_avg_kW,2.6469779601696886e-23,0.01,True
+P_load_avg_kW,0.0,0.01,True
+P_peak_kW,0.0,0.01,True
+E_residual_kWh,0.0,1e-06,True
+SOC_pu,0.0,1e-05,True

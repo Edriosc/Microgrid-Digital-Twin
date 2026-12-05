@@ -1,0 +1,17 @@
+{
+  "checks": {
+    "same_boundary_observation_t15": true,
+    "load_perturbation_visible_t30": true,
+    "pv_perturbation_visible_t30": true,
+    "net_perturbation_visible_t30": true,
+    "energy_validation": true
+  },
+  "delta_t30_kW": {
+    "P_load_avg_kW": 9.981471653756671,
+    "P_PV_avg_kW": 4.999391047573772,
+    "P_PCC_avg_kW": 4.982079882510661,
+    "P_BESS_avg_kW": 7.236731433234167e-07
+  },
+  "approved": true,
+  "reference_steps_sha256": "8d7175c1894d5a1c3c26d2df1dcc9a450c829c1fbe26494359b81653a123e64c"
+}

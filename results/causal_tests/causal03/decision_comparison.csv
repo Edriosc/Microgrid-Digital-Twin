@@ -1,0 +1,4 @@
+action_start_s,observation_s_original,observation_s_variant,net_original_kw,net_variant_kw,reference_original_kw,reference_variant_kw,reference_delta_kw
+0.0,,,,,0.0,0.0,0.0
+15.0,15.0,15.0,39.08658151009727,39.08658151009727,4.086581510097268,4.086581510097268,0.0
+30.0,30.0,30.0,39.79131575905204,44.786349140175,4.79131575905204,9.786349140174998,4.995033381122958

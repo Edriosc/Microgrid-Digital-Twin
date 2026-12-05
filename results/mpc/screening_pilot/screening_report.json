@@ -1,0 +1,193 @@
+{
+  "mode": "pilot",
+  "year": 2018,
+  "holdout_year": 2019,
+  "dates": [
+    "2018-01-15",
+    "2018-02-01",
+    "2018-02-15",
+    "2018-03-11",
+    "2018-03-15",
+    "2018-04-15",
+    "2018-05-15",
+    "2018-06-15",
+    "2018-07-15",
+    "2018-08-15",
+    "2018-09-15",
+    "2018-10-15",
+    "2018-11-04",
+    "2018-11-15",
+    "2018-12-05",
+    "2018-12-15"
+  ],
+  "candidates": [
+    [
+      24,
+      0.0,
+      0.1
+    ],
+    [
+      24,
+      0.0,
+      1.0
+    ],
+    [
+      24,
+      0.0,
+      10.0
+    ],
+    [
+      24,
+      1.0,
+      0.1
+    ],
+    [
+      24,
+      1.0,
+      1.0
+    ],
+    [
+      24,
+      1.0,
+      10.0
+    ],
+    [
+      24,
+      10.0,
+      0.1
+    ],
+    [
+      24,
+      10.0,
+      1.0
+    ],
+    [
+      24,
+      10.0,
+      10.0
+    ],
+    [
+      48,
+      0.0,
+      0.1
+    ],
+    [
+      48,
+      0.0,
+      1.0
+    ],
+    [
+      48,
+      0.0,
+      10.0
+    ],
+    [
+      48,
+      1.0,
+      0.1
+    ],
+    [
+      48,
+      1.0,
+      1.0
+    ],
+    [
+      48,
+      1.0,
+      10.0
+    ],
+    [
+      48,
+      10.0,
+      0.1
+    ],
+    [
+      48,
+      10.0,
+      1.0
+    ],
+    [
+      48,
+      10.0,
+      10.0
+    ],
+    [
+      96,
+      0.0,
+      0.1
+    ],
+    [
+      96,
+      0.0,
+      1.0
+    ],
+    [
+      96,
+      0.0,
+      10.0
+    ],
+    [
+      96,
+      1.0,
+      0.1
+    ],
+    [
+      96,
+      1.0,
+      1.0
+    ],
+    [
+      96,
+      1.0,
+      10.0
+    ],
+    [
+      96,
+      10.0,
+      0.1
+    ],
+    [
+      96,
+      10.0,
+      1.0
+    ],
+    [
+      96,
+      10.0,
+      10.0
+    ]
+  ],
+  "initial_soc": 0.6,
+  "threshold_kw": 80.0,
+  "bess_model": {
+    "capacity_kwh": 100.0,
+    "power_max_kw": 50.0,
+    "loss_coeff_kw_inv": 0.0006098708061170931,
+    "soc_physical_min": 0.2,
+    "soc_physical_max": 0.9,
+    "soc_min": 0.201,
+    "soc_max": 0.899,
+    "dt_h": 0.25
+  },
+  "input_sha256": "a9465fd525275e45d7b209d62de31e45c5846a7e5228ca9b34d9a623b6be2d77",
+  "forecast_report_sha256": "feb34705b4f2270e4c1fe1320c7249c8e99370565671d91a7d2395000231c1ae",
+  "source_sha256": {
+    "mpc_screening.py": "e2d7bef47d9a7220e869a809d84bd36b88fbb217d01b710574bac3edc930ebf0",
+    "mpc.py": "4cf45d5e1d52e80dbf538a403606295aec092bd940b4b32eadcb09008dc4a36c",
+    "bess_model.py": "c645ffbad8e5036b7eb5fbc6bf198a3966f138c87e06c2b50008b6df27d02d21",
+    "control_contract.py": "1534d8c2fc981d2ecc25f5d4985a7244f97eb1e47944be5524b2d570f2eacfc8",
+    "reactive_control.py": "3f79a7eed2d4895521c25679f082aaa612dec51218d526917dfbb297df075d3d",
+    "forecasting.py": "c717badcd6030ac4567a02cb2ddc4101918ace042641926610713992f5c3b85b",
+    "forecast_evaluation.py": "44f41e11309440e2841a88f34b8db3717ff574669ca105ac671cd947098d52ed",
+    "forecast_adaptive.py": "d709238f4cb563e14dbc1425411259b4c257d88ab406e220b1b508dfc40edeeb",
+    "forecast_residuals.py": "224bd1bdc9d775cd7245de3c2066eb530d052941defc6a4774e71282bb897a80"
+  },
+  "wall_s": 269.51613219999854,
+  "notes": [
+    "Same first zero action, daily SOC reset and actual inputs for all policies. Past 97 intervals available for subsequent forecast calls.",
+    "No terminal restoration energy included in PCC; report terminal imbalance separately.",
+    "Pilot calendar fixed by month, two DST dates and two prior functional examples; not a representative statistical sample.",
+    "Forecasts are nominal and past-only; no uncertainty library, PLECS or 2019 scoring.",
+    "All unsuccessful SLSQP statuses are eligible for recovery; exact zero-dispatch optima are logged separately. Numerical recoveries are logged and require a feasible near-optimal numerical convex LP lower-bound gap <= 1e-6 (including iterative outer approximation if needed); unrecovered failures stop run. No substitute policy. Pareto flags diagnostic only."
+  ]
+}

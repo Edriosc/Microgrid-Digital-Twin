@@ -1,0 +1,48 @@
+{
+  "training_years": [
+    2015,
+    2016,
+    2017
+  ],
+  "validation_year": 2018,
+  "holdout_year": 2019,
+  "training_rows": 105216,
+  "training_valid": 105208,
+  "validation_rows": 35040,
+  "validation_valid": 35040,
+  "fit_end_utc": "2018-01-01T08:00:00+00:00",
+  "timezone": "America/Los_Angeles",
+  "dt_h": 0.25,
+  "max_horizon_intervals": 96,
+  "leads_intervals": [
+    1,
+    4,
+    12,
+    24,
+    48,
+    96
+  ],
+  "methods": [
+    "persistence",
+    "daily_persistence",
+    "historical_profile"
+  ],
+  "input_sha256": "a9465fd525275e45d7b209d62de31e45c5846a7e5228ca9b34d9a623b6be2d77",
+  "source_sha256": {
+    "forecasting.py": "c717badcd6030ac4567a02cb2ddc4101918ace042641926610713992f5c3b85b",
+    "forecast_evaluation.py": "44f41e11309440e2841a88f34b8db3717ff574669ca105ac671cd947098d52ed"
+  },
+  "assumptions": [
+    "Timestamp denotes interval start; observation available at interval end.",
+    "Lead 1 predicts the interval starting at issue time, ending 15 minutes later.",
+    "Frozen profile fit uses only valid 2015-2017 data; validation past measurements are available as they arrive.",
+    "Daily persistence uses exact 24-hour UTC lag; local clock can shift at DST.",
+    "Missing/invalid lag falls back to the frozen historical profile; no interpolation.",
+    "Historical profile uses weekday/weekend and local 15-minute slot; empty group falls back to same slot pooled, then global mean.",
+    "2019 values excluded before fitting/scoring; file hash is provenance only.",
+    "No weather input, no seasonal profile beyond time of day/day type, no PV night mask.",
+    "All methods use identical valid targets at each lead; different leads have different target sets.",
+    "Examples include actuals for offline diagnostics only; never use example_forecasts.csv as a controller input.",
+    "Runtime PLECS observation/history adapter and final model choice are pending."
+  ]
+}

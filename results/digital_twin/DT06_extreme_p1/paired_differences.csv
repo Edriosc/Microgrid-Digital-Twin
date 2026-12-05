@@ -1,0 +1,2 @@
+pair_id,score_mpc_minus_reactive,peak_kw_mpc_minus_reactive,exceedance_kwh_mpc_minus_reactive,throughput_kwh_mpc_minus_reactive,loss_kwh_mpc_minus_reactive,terminal_deficit_kwh_mpc_minus_reactive,soc_final_pu_mpc_minus_reactive
+1,0.004088896040847834,0.32711168326781603,-0.09080274084311668,0.010106882149919727,-0.010106882149922336,0.0,0.0

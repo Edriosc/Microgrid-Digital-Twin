@@ -11,11 +11,29 @@ import xmlrpc.client
 import numpy as np
 
 CHANNELS = (
-    "E_import_kWh", "E_export_kWh", "E_PV_kWh", "E_discharge_kWh",
-    "E_charge_kWh", "E_load_kWh", "P_PCC_avg_kW", "P_PV_avg_kW",
-    "P_BESS_avg_kW", "P_load_avg_kW", "P_peak_kW", "E_residual_kWh",
-    "SOC_pu", "Va_bus_V", "Vb_bus_V", "Vc_bus_V", "I_BESS_d_A",
-    "I_BESS_q_A", "P_BESS_W", "V_DC_BESS_V",
+    "E_import_kWh",
+    "E_export_kWh",
+    "E_PV_kWh",
+    "E_discharge_kWh",
+    "E_charge_kWh",
+    "E_load_kWh",
+    "P_PCC_avg_kW",
+    "P_PV_avg_kW",
+    "P_BESS_avg_kW",
+    "P_load_avg_kW",
+    "P_peak_kW",
+    "E_residual_kWh",
+    "SOC_pu",
+    "Va_bus_V",
+    "Vb_bus_V",
+    "Vc_bus_V",
+    "I_BESS_d_A",
+    "I_BESS_q_A",
+    "P_BESS_W",
+    "V_DC_BESS_V",
+    "P_PCC_meas_W",
+    "P_PV_meas_W",
+    "P_load_meas_W",
 )
 
 TS_SIM = 15.0

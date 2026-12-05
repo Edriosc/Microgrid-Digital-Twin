@@ -1,0 +1,23 @@
+{
+  "weights": {
+    "q_peak": 1,
+    "q_excess": 1,
+    "r_effort": 0.1
+  },
+  "n_cases": 30,
+  "python": "3.13.5",
+  "scipy": "1.16.3",
+  "numpy": "2.3.5",
+  "source_sha256": {
+    "mpc.py": "5bfae72e931d5ff60771abf99f1b7a346e3c2fea8bb36f81dfcad3812ad4d40c",
+    "mpc_smoke.py": "c34ae2e1f8f8cd7b9377e8f0ce398e757b342696f3c8a6ef502ea0cd7815faa6",
+    "bess_model.py": "c645ffbad8e5036b7eb5fbc6bf198a3966f138c87e06c2b50008b6df27d02d21"
+  },
+  "examples_sha256": "10fa3ff18f518aaf21a6622a65201cae5cf1709d04d21997ed312d6ed1b42090",
+  "notes": [
+    "Weights are illustrative, not calibrated.",
+    "Archived forecasts tested with synthetic SOC=.6 and historical peak=0 even at later issues, not realized plant states.",
+    "Only archived nominal forecasts read; no actual columns used; no 2019 or PLECS.",
+    "Open-loop probes do not measure closed-loop peak shaving performance."
+  ]
+}

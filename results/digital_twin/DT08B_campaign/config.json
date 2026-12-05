@@ -1,0 +1,54 @@
+{
+  "version": "DT08B-v1",
+  "pilot": false,
+  "n": 16,
+  "p": 0.5,
+  "scenario_seeds": [
+    42,
+    43,
+    44
+  ],
+  "sample_seed": 42,
+  "policy_seed": 42,
+  "days_per_month": 10,
+  "states_per_day": 4,
+  "population": 10939,
+  "sample_size": 480,
+  "screening_hashes": {
+    "config.json": "00507a5e8a918af1b7f1a2ac9c13e39bf7ad70aa533ba28138ab7e90f44ee9cd",
+    "boundaries.csv": "d29d7637a42f986700c244538c09a7924c619887c776f3e688f52891b8a4cfd1",
+    "oracles.csv": "7a8adc8a1f1dd9165d76994a81afafb4acddf6873ed6891424d4376741879631"
+  },
+  "data_provenance": {
+    "clean_sha256": "a9465fd525275e45d7b209d62de31e45c5846a7e5228ca9b34d9a623b6be2d77",
+    "forecast_report_sha256": "feb34705b4f2270e4c1fe1320c7249c8e99370565671d91a7d2395000231c1ae",
+    "library_sha256": "68b7e49a060aeabcbb1f7ccf6b5cae11df66e043dd1b680e51b64c0492a2a859",
+    "report_sha256": "5815b0c0ac05c3e89cfdafa1e83c114a7f950ee7b87a410f42b93742f379d5a7",
+    "input_sha256": "a9465fd525275e45d7b209d62de31e45c5846a7e5228ca9b34d9a623b6be2d77"
+  },
+  "source_hashes": {
+    "twin_screening.py": "dac817f69e4cca60c46f96c86697838ca3f709a9463da3032a027e6f5ff72619",
+    "twin_oracle.py": "1459cf23202aaa6c4f8483b33e4422a14132a69c8b9deff2989dce262b3dc717",
+    "digital_twin.py": "385cd3f43f865faa6b7857653f242aedd017597042beaa4d2c98bab574baf592",
+    "bess_model.py": "c645ffbad8e5036b7eb5fbc6bf198a3966f138c87e06c2b50008b6df27d02d21",
+    "mpc_control.py": "720ecac62aa2cd01b78891941c3bf63d0a4c7c04b2fce539fd161fa077f827fc",
+    "mpc.py": "4cf45d5e1d52e80dbf538a403606295aec092bd940b4b32eadcb09008dc4a36c",
+    "reactive_control.py": "3f79a7eed2d4895521c25679f082aaa612dec51218d526917dfbb297df075d3d",
+    "twin_rollout.py": "47092ace4d618c876e4b083d030f319af6f84c4fc6fbd506001a4ac1807a67ec",
+    "twin_uncertainty.py": "718575a9f13ffbe4a50147acced9ac0b06e87e200eb2b858a14ee60d4d32bab4",
+    "forecast_uncertainty.py": "3c1af80f5e94edd41e3e0cb6af73380803a63696ff9ca4764b972ab09a0cac00",
+    "forecasting.py": "c717badcd6030ac4567a02cb2ddc4101918ace042641926610713992f5c3b85b",
+    "forecast_evaluation.py": "44f41e11309440e2841a88f34b8db3717ff574669ca105ac671cd947098d52ed",
+    "forecast_adaptive.py": "d709238f4cb563e14dbc1425411259b4c257d88ab406e220b1b508dfc40edeeb",
+    "forecast_adaptive_evaluation.py": "8b73ef57e7b28749674fb7489bbd82c2920b9a3c1dc875bfbdfd0cf41893145c",
+    "forecast_residuals.py": "224bd1bdc9d775cd7245de3c2066eb530d052941defc6a4774e71282bb897a80",
+    "twin_sampling.py": "ff29eca3ecff730db3a405cf5c29a762a8c6923bde5579937739e3fb16ea44ac",
+    "twin_campaign.py": "c2534b298672694f0ca19c912a8f886cb1aa5605b1604cdbb2bc5bbb17bb4fb6",
+    "twin_monte_carlo.py": "67d3efe7371206199e2133f00882e6cefa62ed4c57e7df5ff98cbdab5298de29"
+  },
+  "notes": [
+    "One virtual scenario per state and seed; p=0/1 deterministic with one pair; p=.5 uses n pairs.",
+    "Tie selects MPC only for diagnostic regret. Issue-specific policy seed shared across scenarios and source states.",
+    "Weights are inverse two-stage inclusion probabilities; no iid inference."
+  ]
+}

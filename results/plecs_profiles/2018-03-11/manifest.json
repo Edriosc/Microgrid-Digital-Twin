@@ -1,0 +1,37 @@
+{
+  "local_date": "2018-03-11",
+  "timezone": "America/Los_Angeles",
+  "split": "validation",
+  "start_utc": "2018-03-11T08:00:00+00:00",
+  "end_utc": "2018-03-12T07:00:00+00:00",
+  "intervals": 92,
+  "ts_sim_s": 15.0,
+  "alpha": 60.0,
+  "dt_h": 0.25,
+  "duration_sim_s": 1380.0,
+  "duration_energy_h": 23.0,
+  "model": "Micro-grid.plecs",
+  "model_sha256": "512b93df4c0dcd40e585221f38c67ef92e125da47b241fc20f4e3a27ed563674",
+  "clean_sha256": "a9465fd525275e45d7b209d62de31e45c5846a7e5228ca9b34d9a623b6be2d77",
+  "input_sha256": {
+    "Load_UCSD_20180620.csv": "5d8a088186e7ccdf42211a95cd85b04d63c0d9818f0c96346da5b7602e4daaea",
+    "PV_UCSD_20180620.csv": "705674859c1f4b13a64b42043ab4d08c823554ea1b8476b82e1e2616800a2354",
+    "BESS_UCSD_20180620.csv": "a855a830fe6ac5a818d37da9a293b36bace157c85baca9efc1b4c6beb1f24bdb",
+    "timeline.csv": "0ed08c1ba220436eaaa39abe3a9aa4b59045f11b96d780251bcb029ac59d33b2"
+  },
+  "ideal_zero_dispatch": {
+    "load_kwh": 1044.54525,
+    "pv_kwh": 287.14625,
+    "import_kwh": 768.7792499999999,
+    "export_kwh": 11.380250000000002,
+    "peak_kw": 61.623
+  },
+  "notes": [
+    "CSV basenames are legacy and not the selected date.",
+    "Last row is a held endpoint, not an additional interval.",
+    "Load Q uses the plant power-factor assumption, not measured load_kvar.",
+    "PV Q=0; BESS P/Q are supplied by RPC, not the legacy CSV.",
+    "Use the manifest horizon for RPC; the copied model retains its original manual TimeSpan.",
+    "timeline.csv is plant-only future data, never pass it to a controller."
+  ]
+}

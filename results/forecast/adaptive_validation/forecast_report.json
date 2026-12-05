@@ -1,0 +1,78 @@
+{
+  "training_years": [
+    2015,
+    2016,
+    2017
+  ],
+  "validation_year": 2018,
+  "holdout_year": 2019,
+  "training_rows": 105216,
+  "training_valid": 105208,
+  "validation_rows": 35040,
+  "validation_valid": 35040,
+  "fit_end_utc": "2018-01-01T08:00:00+00:00",
+  "timezone": "America/Los_Angeles",
+  "methods": [
+    "persistence",
+    "daily_persistence",
+    "historical_profile",
+    "historical_adaptive",
+    "daily_adaptive"
+  ],
+  "leads": [
+    1,
+    4,
+    12,
+    24,
+    48,
+    96
+  ],
+  "peak_windows": [
+    24,
+    48,
+    96
+  ],
+  "threshold_kw": 80.0,
+  "calibration_folds": [
+    {
+      "profile_fit": [
+        2015
+      ],
+      "score_year": 2016
+    },
+    {
+      "profile_fit": [
+        2015,
+        2016
+      ],
+      "score_year": 2017
+    }
+  ],
+  "calibration_objective": "Per signal and method, mean MSE across 2 folds x 6 leads, equal weight; grid 0:0.01:1; tie smaller lambda.",
+  "lambdas": {
+    "historical_adaptive": {
+      "load_kw": 0.98,
+      "pv_kw": 0.96
+    },
+    "daily_adaptive": {
+      "load_kw": 0.97,
+      "pv_kw": 0.91
+    }
+  },
+  "input_sha256": "a9465fd525275e45d7b209d62de31e45c5846a7e5228ca9b34d9a623b6be2d77",
+  "source_sha256": {
+    "forecasting.py": "c717badcd6030ac4567a02cb2ddc4101918ace042641926610713992f5c3b85b",
+    "forecast_evaluation.py": "44f41e11309440e2841a88f34b8db3717ff574669ca105ac671cd947098d52ed",
+    "forecast_adaptive.py": "d709238f4cb563e14dbc1425411259b4c257d88ab406e220b1b508dfc40edeeb",
+    "forecast_adaptive_evaluation.py": "8b73ef57e7b28749674fb7489bbd82c2920b9a3c1dc875bfbdfd0cf41893145c"
+  },
+  "assumptions": [
+    "Forecast at issue t sees only completed intervals. Target start t+(lead-1)*15min.",
+    "Daily adaptive uses last measurement minus the measurement 24h earlier, requiring 97 past intervals for full functionality.",
+    "Unavailable correction: zero correction; unavailable daily target lag: frozen historical profile without correction. Adaptive fallback_count includes both.",
+    "Clip negative load/PV to zero. No upper clipping, weather data or artificial night mask; evaluate PV predictions when actual PV is zero.",
+    "Peak window metrics use max of net load over the entire window at a fixed issue, common complete targets. Overlapping windows are not independent.",
+    "2018 used for model comparison only, no parameter tuning; 2019 excluded. No MPC horizon or nominal predictor selected automatically.",
+    "Examples include future actuals only for diagnostics; not controller input."
+  ]
+}

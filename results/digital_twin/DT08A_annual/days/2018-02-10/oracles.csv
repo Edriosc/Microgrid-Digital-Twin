@@ -1,0 +1,5 @@
+local_date,boundary,issue_utc,local_hour,source_policy,trajectory,scenario_seed,mode,donor_issue_utc,donor_window_end_utc,pool_size,pool_level,virtual_peak_kw,mpc_kw,reactive_kw,delta_kw,delta_lower_kw,delta_upper_kw,preference,conservative_preference,conservative_regret_kw,mpc_bisections,reactive_bisections
+2018-02-10,49,2018-02-10T20:15:00+00:00,12,mpc,realized,,pv_only,,,,,60.255,61.887,61.887,0.0,0.0,0.0,unresolved_or_tie,reactive,0.0,0,0
+2018-02-10,49,2018-02-10T20:15:00+00:00,12,mpc,realized,,grid_relaxed,,,,,60.255,61.887,61.887,0.0,0.0,0.0,unresolved_or_tie,reactive,0.0,0,0
+2018-02-10,49,2018-02-10T20:15:00+00:00,12,mpc,virtual,42.0,pv_only,2018-01-04T20:15:00+00:00,2018-01-05T20:15:00+00:00,18.0,slot_and_peak,83.00158889065925,61.887,61.887,0.0,0.0,0.0,unresolved_or_tie,reactive,0.0,0,0
+2018-02-10,49,2018-02-10T20:15:00+00:00,12,mpc,virtual,42.0,grid_relaxed,2018-01-04T20:15:00+00:00,2018-01-05T20:15:00+00:00,18.0,slot_and_peak,83.00158889065925,61.887,61.887,0.0,0.0,0.0,unresolved_or_tie,reactive,0.0,0,0
