@@ -4,6 +4,8 @@ Close any open Micro-grid models before starting. The runner loads an isolated
 copy and never automatically closes a model after an unsuccessful RPC call.
 """
 import argparse
+from contextlib import nullcontext
+# SUP03-v1 supervisor integration
 import csv
 import json
 import math
@@ -114,8 +116,9 @@ def run_experiment(out, *, case=None, day=None, clean=None, model=None, steps=No
                    p_ref_kw=0.0, threshold_kw=None, reference_energy=None,
                    allow_test=False, url='http://localhost:1080', timeout=120.0,
                    plant_factory=PlecsInterface, proxy_factory=xmlrpc.client.ServerProxy,
-                   reactive=None, mpc=False, forecast_report=None):
-    """Run fixed, reactive or nominal MPC policy; controllers never receive the real timeline.
+                   reactive=None, mpc=False, forecast_report=None,
+                   supervisor=False, residual_report=None, library_path=None):
+    """Run fixed, reactive, nominal MPC or supervisor policy; controllers never receive the real timeline.
 
     Factories are injectable for tests without PLECS. A successful run closes
     only the copy it loaded; failures preserve all records and do not retry.
@@ -127,7 +130,11 @@ def run_experiment(out, *, case=None, day=None, clean=None, model=None, steps=No
         raise ValueError('Reference outside BESS limits')
     if not math.isfinite(timeout) or timeout <= 0:
         raise ValueError('Invalid timeout')
-    if mpc:
+    if mpc and supervisor:
+        raise ValueError("Choose MPC or supervisor, not both")
+    if not supervisor and (residual_report is not None or library_path is not None):
+        raise ValueError("Residual inputs require supervisor policy")
+    if mpc or supervisor:
         from mpc_control import THRESHOLD
         if reactive is not None or p_ref_kw != 0:
             raise ValueError("MPC is incompatible with another dispatch policy")
@@ -135,7 +142,7 @@ def run_experiment(out, *, case=None, day=None, clean=None, model=None, steps=No
             raise ValueError("MPC threshold is frozen at 80 kW")
         threshold_kw = THRESHOLD
     elif forecast_report is not None:
-        raise ValueError("forecast_report requires MPC policy")
+        raise ValueError("forecast_report requires MPC or supervisor policy")
     if reactive is not None:
         if not isinstance(reactive, ReactiveConfig):
             raise TypeError('Expected ReactiveConfig')
@@ -179,7 +186,8 @@ def run_experiment(out, *, case=None, day=None, clean=None, model=None, steps=No
         copy_case(source, plant_dir)
         m, timeline = check_case(plant_dir, allow_test)
         controller, mpc_meta = None, None
-        if mpc:
+        supervisor_controller, supervisor_meta, journal = None, None, None
+        if mpc or supervisor:
             from mpc_control import load_controller
             if m["split"] != "validation":
                 raise ValueError("MPC-03 permits only 2018")
@@ -189,20 +197,29 @@ def run_experiment(out, *, case=None, day=None, clean=None, model=None, steps=No
                 m["clean_sha256"])
             controller.history.to_csv(out/"mpc_initial_history.csv", index_label="timestamp_utc")
             mpc_meta["initial_history_sha256"] = sha256(out/"mpc_initial_history.csv")
+            if supervisor:
+                from supervisor_plecs import load_supervisor, SupervisorJournal
+                supervisor_controller, supervisor_meta = load_supervisor(
+                    controller, mpc_meta,
+                    residual_report or ROOT/'results/forecast/residuals/residual_report.json',
+                    library_path or ROOT/'results/forecast/residuals/residual_library.npz')
+                journal = SupervisorJournal(out)
         config = {'source_case': str(source.resolve()), 'model_path': str(plant_dir/(MODEL+'.plecs')),
                   'date': m['local_date'], 'split': m['split'], 'steps': n,
                   'case_intervals': m['intervals'], 'duration_sim_s': n*TS_SIM,
-                  'duration_energy_h': n*DT_H, 'policy': 'mpc' if mpc else ('reactive' if reactive is not None else ('zero' if p_ref_kw == 0 else 'constant')),
+                  'duration_energy_h': n*DT_H, 'policy': 'supervisor' if supervisor else 'mpc' if mpc else ('reactive' if reactive is not None else ('zero' if p_ref_kw == 0 else 'constant')),
                   'reactive_config': asdict(reactive) if reactive is not None else None,
                   'bess_model': asdict(reactive.quadratic_model()) if reactive is not None and reactive.energy_model == 'quadratic' else None,
-                  'p_ref_kw': None if (mpc or reactive is not None) else p_ref_kw, 'q_ref_var': 0, 'threshold_kw': threshold_kw,
+                  'p_ref_kw': None if (mpc or supervisor or reactive is not None) else p_ref_kw, 'q_ref_var': 0, 'threshold_kw': threshold_kw,
                   'reference_energy': str(Path(reference_energy).resolve()) if reference_energy is not None else None,
                   'reference_sha256': sha256(out/'reference_energy.csv') if reference is not None else None,
                   'solver': {'Solver':'radau','AbsTol':1e-4,'RelTol':1e-5,'MaxStep':0.02,'Timeout':timeout},
                   'rpc_url': url, 'git': git_info()}
-        if mpc:
+        if mpc or supervisor:
             config['mpc_config'] = mpc_meta
             config['bess_model'] = mpc_meta['bess_model']
+        if supervisor:
+            config['supervisor_config'] = supervisor_meta
         write_json(out/'experiment.json', config)
         proxy = proxy_factory(url, transport=NoRetryTransport())
         # A successful get means a model of that name is already open. Never
@@ -220,7 +237,7 @@ def run_experiment(out, *, case=None, day=None, clean=None, model=None, steps=No
         write_json(out/'status.json', status)
         print(f"CASE {m['local_date']} | {n}/{m['intervals']} steps | policy={config['policy']}", flush=True)
         timings = []
-        with plant_factory(url=url, model=MODEL, timeout=timeout) as plant, (out/'steps.csv').open('x', newline='', encoding='utf-8') as f:
+        with plant_factory(url=url, model=MODEL, timeout=timeout) as plant, (out/'steps.csv').open('x', newline='', encoding='utf-8') as f, (journal if journal is not None else nullcontext()):
             plant.reset()
             writer = None
             observation = None
@@ -228,7 +245,15 @@ def run_experiment(out, *, case=None, day=None, clean=None, model=None, steps=No
             for k in range(n):
                 # The policy sees only the last completed boundary, not timeline.
                 mpc_audit = {}
-                if controller is not None:
+                if supervisor_controller is not None:
+                    if controller.k != k:
+                        raise RuntimeError('Supervisor controller counter mismatch before decision')
+                    result = supervisor_controller.decide(observation)
+                    if controller.k != k+1:
+                        raise RuntimeError('Supervisor controller counter mismatch after decision')
+                    decision = result.decision
+                    mpc_audit = journal.record(k, observation, result)
+                elif controller is not None:
                     decision, mpc_audit = controller.decide(observation)
                 else:
                     decision = decide(observation, reactive) if reactive is not None else None
@@ -268,6 +293,10 @@ def run_experiment(out, *, case=None, day=None, clean=None, model=None, steps=No
                                  'max_pv_error_kW': float(rows.pv_error_kW.abs().max()),
                                  'rpc_total_s': float(sum(timings)), 'rpc_mean_s': float(np.mean(timings)),
                                  'rpc_max_s': float(max(timings))}
+        if journal is not None:
+            report['supervisor'] = journal.summarize(rows)
+            report['checks']['supervisor_rpc_alignment'] = True
+            report['approved'] = all(report['checks'].values())
         df.to_csv(out/'daily_energy.csv', index=False)
         write_json(out/'metrics.json', report)
         # Only close on complete RPC execution. Never close on timeout/failure.
@@ -296,8 +325,10 @@ def main():
     p.add_argument('--model', type=Path)
     p.add_argument('--steps', type=int, help='Prefix of case, default complete local day')
     p.add_argument('--p-ref-kw', type=float, default=0.0, help='Constant active reference, default zero')
-    p.add_argument('--policy', choices=('fixed','reactive','mpc'), default='fixed')
+    p.add_argument('--policy', choices=('fixed','reactive','mpc','supervisor'), default='fixed')
     p.add_argument('--forecast-report', type=Path, help='FORECAST-02 report for frozen MPC policy')
+    p.add_argument('--residual-report', type=Path, help='Frozen FORECAST-03 report for supervisor')
+    p.add_argument('--library', type=Path, help='Frozen FORECAST-03 residual library for supervisor')
     p.add_argument('--threshold-kw', type=float, help='Metric threshold; also control threshold for reactive')
     p.add_argument('--charge-mode', choices=('pv_only','grid_headroom'))
     p.add_argument('--energy-model', choices=('constant_efficiency','quadratic'),
@@ -324,13 +355,17 @@ def main():
             p.error(str(exc))
     elif any(x is not None for x in (a.charge_mode, a.eta_charge, a.eta_discharge, a.energy_model)):
         p.error('charge mode, energy model and efficiencies require reactive policy')
-    if a.forecast_report is not None and a.policy != 'mpc':
-        p.error('--forecast-report requires --policy mpc')
+    if a.forecast_report is not None and a.policy not in ('mpc','supervisor'):
+        p.error('--forecast-report requires --policy mpc or supervisor')
+    if a.policy != 'supervisor' and (a.residual_report is not None or a.library is not None):
+        p.error('--residual-report/--library require --policy supervisor')
     report = run_experiment(a.out, case=a.case, day=a.date, clean=a.clean, model=a.model,
                             steps=a.steps, p_ref_kw=a.p_ref_kw, threshold_kw=a.threshold_kw,
                             reference_energy=a.reference_energy, allow_test=a.allow_test,
                             url=a.url, timeout=a.timeout, reactive=reactive,
-                            mpc=a.policy == 'mpc', forecast_report=a.forecast_report)
+                            mpc=a.policy == 'mpc', forecast_report=a.forecast_report,
+                            supervisor=a.policy == 'supervisor', residual_report=a.residual_report,
+                            library_path=a.library)
     return 0 if report['approved'] else 1
 
 

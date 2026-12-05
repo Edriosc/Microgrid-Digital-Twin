@@ -1,0 +1,12 @@
+{
+  "local_date": "2018-05-24",
+  "policy": "reactive",
+  "intervals": 96,
+  "sha256": {
+    "steps.jsonl": "5a04603afc2c1740cbb1a49e5de9834174f0bea32aed94ccffa7edeb8fd4af06",
+    "scenarios.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "steps.csv": "0f771062020df342d713ec1cf44bb0daec32a43137bb2b856a7405d7b52efaa4",
+    "scenarios.csv": "11dd5c53e5205bf561aa82c6907b6d1d57177d46259e978de5501eb54d36f916",
+    "metrics.json": "5be0af93e2b2d4f64ad5f888649c459fed492690ee534417848bec78604fe986"
+  }
+}
