@@ -1,0 +1,12 @@
+{
+  "local_date": "2018-02-01",
+  "policy": "mpc",
+  "intervals": 96,
+  "sha256": {
+    "steps.jsonl": "1b12c873fb62dc1361485d4c4fb7cc63ac84084e18bdebaf3810cf7eafb72bb6",
+    "scenarios.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "steps.csv": "f2999b9f2ead0460ac2240febf472dc3a6564690dd0209113e0b041ba99aa76b",
+    "scenarios.csv": "11dd5c53e5205bf561aa82c6907b6d1d57177d46259e978de5501eb54d36f916",
+    "metrics.json": "ec3003eee8a1fc457bcb7603d40451516ca58ff77d8ad4ec731ead4bce949071"
+  }
+}

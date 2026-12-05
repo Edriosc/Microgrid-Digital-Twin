@@ -1,0 +1,26 @@
+{
+  "version": "SUP-sensitivity-v1",
+  "date": "2018-11-28",
+  "alphas": [
+    0.0,
+    1.0,
+    2.0
+  ],
+  "source": "results\\supervisor\\SUP02_pilot",
+  "data_provenance": {
+    "clean_sha256": "a9465fd525275e45d7b209d62de31e45c5846a7e5228ca9b34d9a623b6be2d77",
+    "forecast_report_sha256": "feb34705b4f2270e4c1fe1320c7249c8e99370565671d91a7d2395000231c1ae",
+    "library_sha256": "68b7e49a060aeabcbb1f7ccf6b5cae11df66e043dd1b680e51b64c0492a2a859",
+    "report_sha256": "5815b0c0ac05c3e89cfdafa1e83c114a7f950ee7b87a410f42b93742f379d5a7",
+    "input_sha256": "a9465fd525275e45d7b209d62de31e45c5846a7e5228ca9b34d9a623b6be2d77"
+  },
+  "max_scenarios": 8,
+  "source_sha256": "8dd002be195b67508f38463cdd33a82c87004ac75e3a0d7012703965de1fef74",
+  "reference_recomputed": false,
+  "source_steps_sha256": "a315bd278aa03424ee30540fef5de6157bc899a71db5d4b754dd3b08b66eb2e4",
+  "notes": [
+    "Fixed states from released SUP02 supervisor. Sensitivity actions are NEVER applied to source plant.",
+    "Alpha=0 one nominal trajectory; alpha>0 same chronological donors, raw errors scaled before clipping.",
+    "MPC candidates and continuation predictor unchanged. No claim about realized daily peak for alternative alpha."
+  ]
+}
