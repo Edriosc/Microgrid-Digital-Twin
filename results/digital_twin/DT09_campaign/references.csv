@@ -1,0 +1,17 @@
+mode,strategy,states,selection_regret_kw
+pv_only,reactive_continuation,239,0.11433433428591344
+pv_only,bernoulli,239,0.19059802546767357
+pv_only,mpc_continuation,239,0.18412784923624242
+pv_only,pure,239,0.11577323106606482
+pv_only,always_mpc,239,0.1079481534315664
+pv_only,always_reactive,239,1.2959874987333773
+pv_only,conservative,239,1.3738978212182624
+pv_only,virtual,239,0.25208157149723187
+grid_relaxed,reactive_continuation,239,0.10478151851462839
+grid_relaxed,bernoulli,239,0.18485350170566486
+grid_relaxed,mpc_continuation,239,0.17838971013994923
+grid_relaxed,pure,239,0.10624062592229469
+grid_relaxed,always_mpc,239,0.09839533766028134
+grid_relaxed,always_reactive,239,1.382358523735913
+grid_relaxed,conservative,239,1.4748382645457014
+grid_relaxed,virtual,239,0.10973485835289261
