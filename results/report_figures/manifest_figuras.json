@@ -1,0 +1,32 @@
+{
+  "daily_profiles_train.png": {
+    "source": "results/eda/daily_profiles_train.csv",
+    "source_sha256": "f16ad2338180505dea201102acb3442101111a9694459905ed682d5fd0c424e2",
+    "output_sha256": "900db5853455a3976c2cddbbea2ed90207aba549cc03bb364d680967b8f066f7",
+    "method": "gráfico reproducido desde CSV con etiquetas en español",
+    "original": "results/eda/daily_profiles_train.png",
+    "original_sha256": "530e3a921386214975e90438ee388ddc3942e5e3a7a64a41c452c9b96f6bd2d2"
+  },
+  "daily_peaks_train.png": {
+    "source": "results/eda/daily_peaks_train.csv",
+    "source_sha256": "1f4289f0f04b2d17aa092f314edb036f1001b1f8075d75292d96747747610f38",
+    "output_sha256": "dc8db87400cf3bd94cdae46009f8323214724f1d8eb06215652d4273c85e8d63",
+    "method": "gráfico reproducido desde CSV con etiquetas en español",
+    "original": "results/eda/daily_peaks_train.png",
+    "original_sha256": "b89373612f60bab110e3ed2377091f43a55dff2ccfccbd165653aac8bccb5d24"
+  },
+  "validacion_modelo_bess.png": {
+    "source": "results/bess_validation/validation.csv",
+    "source_sha256": "22347059bcc14aed873c2fadb4042358acf08845618c103015672ca501dc7138",
+    "output_sha256": "ae81b30e8aa9aa70efc8ec755c96342237a491817a418102d469c6624ecd2cd1",
+    "method": "gráfico reproducido desde CSV con etiquetas en español",
+    "original": "notebooks/SUP_01_diseno_y_seleccion.ipynb",
+    "original_sha256": "8a5ff8628d581d8bdfbb87a59dfa8001c02de66c2fedb1d0e25c2e084f591b3d"
+  },
+  "requerimientos_peak_shaving.png": {
+    "source": "results/eda/clipping_summary_train.csv",
+    "source_sha256": "9715d97347c4282bed63e321e83251d69e26fd607add79f4dafbec3469252fc8",
+    "output_sha256": "90d02386124c11c738b2ec1c247edcab905f4b0a010a35b781a7fad29f269987",
+    "method": "gráfico reproducido desde CSV con etiquetas en español"
+  }
+}
