@@ -1,0 +1,26 @@
+{
+  "perdida_oportunidad.png": {
+    "sources": {
+      "results/digital_twin/DT09_campaign/summary.csv": "abee93c8b814c172c79e3be96a24b4344f46d70055cda397a8f142ad23a99fd7",
+      "results/digital_twin/DT10_campaign/summary.csv": "99d967befaa6c674f6d9553e293f4090409375fe617c6838f2ba22682acce689"
+    },
+    "output_sha256": "0c8f4cb9f5d84a9abfa2ec6c27bd688ec8bd040598cd80167ddaa992c2a2d09a",
+    "notebook_reference": "notebooks/SUP_01_diseno_y_seleccion.ipynb"
+  },
+  "diferencias_picos_diarios.png": {
+    "sources": {
+      "results/supervisor/SUP02_pilot/daily_metrics.csv": "7df90bb327b96ff05370bbb1cb29d26b7214533f43668540933ad592254bbbc9",
+      "results/supervisor/SUP02_extended/daily_metrics.csv": "359f0c0953fb9f0e0f55cbe11b0be41152b5374ad94330ceafd497f42627ceb9"
+    },
+    "output_sha256": "970714bf1b0d0ab395c6b7a74b3647daebfd5c37c16fb618ec3efae58871df74",
+    "notebook_reference": "notebooks/SUP_02_resultados_energeticos.ipynb"
+  },
+  "validacion_plecs_20181128.png": {
+    "sources": {
+      "results/supervisor/SUP03/2018-11-28/mpc/steps.csv": "5c41429c97790d8ba536635b7440de7db9734b09a89f0b141c7b3f16fc2f3832",
+      "results/supervisor/SUP03/2018-11-28/supervisor_v2/steps.csv": "09c8c47fa6e068d5f78ab843a0460e5c375282464aa082d8dd26ef6eb3e0a7fe"
+    },
+    "output_sha256": "f65006d05f9092f7f2c5de5cb64a9fe82359138602ef1a0c9c7b929eac027f1d",
+    "notebook_reference": "notebooks/SUP_03_validacion_PLECS.ipynb"
+  }
+}
