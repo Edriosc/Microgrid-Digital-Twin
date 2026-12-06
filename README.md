@@ -1,4 +1,4 @@
-# Migrogrid-Digital-Twin
+# Microgrid-Digital-Twin
 
 ## Gemelo digital energético para control terciario de una microrred PV–BESS
 
